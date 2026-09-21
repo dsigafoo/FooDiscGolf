@@ -1,0 +1,437 @@
+﻿@page "/rounds/{RoundId:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Round Scorecard</PageTitle>
+
+<div class="page-container">
+
+    @if (summary is null)
+    {
+        <div class="app-card">
+            <p>Loading scorecard...</p>
+        </div>
+    }
+    else
+    {
+        <div class="scorecard">
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+
+            @if (showIncompleteScoreAlert)
+            {
+                <div class="alert alert-warning">
+
+                    <strong>Incomplete scoring</strong>
+
+                    <p class="mb-2">
+                        You have not entered a score for every hole.
+                        Please complete the scoring before finishing the round.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="DismissIncompleteScoreAlert">
+                        OK
+                    </button>
+
+                </div>
+            }
+
+            @if (showCompleteConfirmation)
+            {
+                <div class="alert alert-warning">
+
+                    <strong>Finish this round?</strong>
+
+                    <p class="mb-2">
+                        This will mark the round as completed and move it to
+                        Completed Rounds.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-success me-2"
+                            @onclick="ConfirmCompleteRoundAsync">
+                        Yes, Finish Round
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CancelCompleteRound">
+                        Cancel
+                    </button>
+
+                </div>
+            }
+
+            <div class="page-header">
+
+                <div class="page-header-content">
+                    <h1>Round @summary.RoundId</h1>
+                    <p>Disc Golf Scorecard</p>
+                </div>
+
+                <div class="page-header-actions">
+
+                    <a href="@AppRoutes.Rounds"
+                       class="btn btn-secondary">
+                        Back to Rounds
+                    </a>
+
+                    @if (!showCompleteConfirmation && !summary.IsCompleted)
+                    {
+                        <button type="button"
+                                class="btn btn-success"
+                                @onclick="CompleteRoundAsync">
+                            Finish Round
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="score-summary">
+
+                <div class="score-summary-card">
+                    <div class="score-summary-label">
+                        Holes
+                    </div>
+
+                    <div class="score-summary-value">
+                        @summary.HolesCompleted / @summary.TotalHoles
+                    </div>
+                </div>
+
+                <div class="score-summary-card">
+                    <div class="score-summary-label">
+                        Throws
+                    </div>
+
+                    <div class="score-summary-value">
+                        @summary.TotalThrows
+                    </div>
+                </div>
+
+                <div class="score-summary-card">
+                    <div class="score-summary-label">
+                        Par
+                    </div>
+
+                    <div class="score-summary-value">
+                        @summary.TotalPar
+                    </div>
+                </div>
+
+                <div class="score-summary-card">
+                    <div class="score-summary-label">
+                        Score
+                    </div>
+
+                    <div class="score-summary-value">
+                        @FormatScore(summary.ScoreRelativeToPar)
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="scorecard-table-container">
+
+                <table class="table scorecard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Hole</th>
+                            <th>Par</th>
+                            <th>Distance</th>
+                            <th>Throws</th>
+                            <th>+/-</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var score in summary.Scores)
+                        {
+                            var relativeToPar =
+                                score.Throws > 0
+                                    ? score.Throws - score.Par
+                                    : 0;
+
+                            <tr>
+
+                                <td class="hole-number">
+                                    @score.HoleNumber
+                                </td>
+
+                                <td>
+                                    @score.Par
+                                </td>
+
+                                <td>
+                                    @score.Distance ft
+                                </td>
+
+                                <td>
+
+                                    <div class="score-controls">
+
+                                        <button type="button"
+                                                class="score-button"
+                                                @onclick="() => ChangeScoreAsync(score, -1)"
+                                                disabled="@summary.IsCompleted">
+                                            −
+                                        </button>
+
+                                        <span class="score-value">
+                                            @(score.Throws > 0
+                                                ? score.Throws.ToString()
+                                                : "-")
+                                        </span>
+
+                                        <button type="button"
+                                                class="score-button"
+                                                @onclick="() => ChangeScoreAsync(score, 1)"
+                                                disabled="@summary.IsCompleted">
+                                            +
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    @if (score.Throws > 0)
+                                    {
+                                        <div class="score-result">
+
+                                            <div class="score-relative">
+                                                @FormatScore(relativeToPar)
+                                            </div>
+
+                                            <div class="score-label">
+                                                @GetScoreLabel(relativeToPar)
+                                            </div>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+
+                                </td>
+
+                                <td></td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="scorecard-total">
+
+                <div>
+                    <strong>Total</strong>
+                </div>
+
+                <div>
+                    Throws:
+                    <strong>@summary.TotalThrows</strong>
+                </div>
+
+                <div>
+                    Par:
+                    <strong>@summary.TotalPar</strong>
+                </div>
+
+                <div>
+                    Score:
+                    <strong>@FormatScore(summary.ScoreRelativeToPar)</strong>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int RoundId { get; set; }
+
+    private RoundScoreSummary? summary;
+
+    private bool showCompleteConfirmation;
+    private bool showIncompleteScoreAlert;
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            summary = await ApiService.GetRoundSummaryAsync(RoundId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task SaveScoreAsync(Score score)
+    {
+        try
+        {
+            errorMessage = null;
+
+            var updatedScore = await ApiService.UpdateScoreAsync(
+                RoundId,
+                score.Id,
+                score.HoleId,
+                score.Throws);
+
+            if (updatedScore is not null)
+            {
+                score.Throws = updatedScore.Throws;
+            }
+
+            summary = await ApiService.GetRoundSummaryAsync(RoundId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private Task CompleteRoundAsync()
+    {
+        errorMessage = null;
+        showIncompleteScoreAlert = false;
+
+        if (summary is not null &&
+            summary.Scores.Any(score => score.Throws <= 0))
+        {
+            showIncompleteScoreAlert = true;
+            return Task.CompletedTask;
+        }
+
+        showCompleteConfirmation = true;
+
+        return Task.CompletedTask;
+    }
+
+    private void DismissIncompleteScoreAlert()
+    {
+        showIncompleteScoreAlert = false;
+    }
+
+    private void CancelCompleteRound()
+    {
+        showCompleteConfirmation = false;
+    }
+
+    private async Task ConfirmCompleteRoundAsync()
+    {
+        try
+        {
+            errorMessage = null;
+
+            var completedRound =
+                await ApiService.CompleteRoundAsync(RoundId);
+
+            if (completedRound is not null && summary is not null)
+            {
+                summary.IsCompleted = true;
+                showCompleteConfirmation = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            showCompleteConfirmation = false;
+        }
+    }
+
+    private async Task ChangeScoreAsync(Score score, int change)
+    {
+        if (summary?.IsCompleted == true)
+        {
+            return;
+        }
+
+        var newScore = score.Throws;
+
+        if (newScore == 0)
+        {
+            newScore = change > 0
+                ? score.Par
+                : score.Par - 1;
+        }
+        else
+        {
+            newScore += change;
+        }
+
+        if (newScore < 1)
+        {
+            newScore = 1;
+        }
+
+        score.Throws = newScore;
+
+        await SaveScoreAsync(score);
+    }
+
+    private static string FormatScore(int score)
+    {
+        if (score > 0)
+        {
+            return $"+{score}";
+        }
+
+        if (score < 0)
+        {
+            return score.ToString();
+        }
+
+        return "E";
+    }
+
+    private static string GetScoreLabel(int relativeToPar)
+    {
+        return relativeToPar switch
+        {
+            -4 => "Condor",
+            -3 => "Albatross",
+            -2 => "Eagle",
+            -1 => "Birdie",
+            0 => "Par",
+            1 => "Bogey",
+            2 => "Double Bogey",
+            3 => "Triple Bogey",
+            _ => relativeToPar > 3
+                ? $"{relativeToPar} Over"
+                : $"{Math.Abs(relativeToPar)} Under"
+        };
+    }
+}

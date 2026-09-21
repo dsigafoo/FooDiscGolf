@@ -1,0 +1,69 @@
+﻿@page "/Error"
+
+@using System.Diagnostics
+
+<PageTitle>Error</PageTitle>
+
+<div class="page-container">
+
+    <div class="empty-state error-page">
+
+        <div class="error-page-icon">
+            ⚠️
+        </div>
+
+        <h1>Something Went Wrong</h1>
+
+        <p>
+            Sorry, something unexpected happened while processing your request.
+        </p>
+
+        @if (ShowRequestId)
+        {
+            <div class="error-request-id">
+                <strong>Request ID:</strong>
+                <code>@RequestId</code>
+            </div>
+        }
+
+        <div class="error-page-actions">
+            <a href="@AppRoutes.Home" class="btn btn-primary">
+                Return to Dashboard
+            </a>
+
+            <button class="btn btn-secondary"
+                    @onclick="ReloadPage">
+                Try Again
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    private bool ShowRequestId =>
+        !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized()
+    {
+        RequestId =
+            Activity.Current?.Id ??
+            HttpContext?.TraceIdentifier;
+    }
+
+    private void ReloadPage()
+    {
+        Navigation.NavigateTo(
+            Navigation.Uri,
+            forceLoad: true);
+    }
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+}

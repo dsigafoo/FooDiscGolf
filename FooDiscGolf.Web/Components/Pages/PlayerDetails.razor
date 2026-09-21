@@ -1,0 +1,1519 @@
+﻿@page "/players/{PlayerId:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Player Details</PageTitle>
+
+<div class="page-container">
+
+    @if (player is null)
+    {
+        <div class="app-card">
+            <p>Loading player information...</p>
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+
+            <div class="page-header-content">
+
+                <div class="player-details-title">
+
+                    <div class="player-avatar">
+                        @GetInitials()
+                    </div>
+
+                    <div>
+                        <h1>@player.FirstName @player.LastName</h1>
+                        <p>Player Details</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="page-header-actions">
+
+                <a href="@AppRoutes.Players" class="btn btn-secondary">
+                    Back to Players
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="player-details-grid">
+
+            <div class="app-card">
+
+                <div class="app-card-header">
+
+                    <div>
+                        <h2>Player Information</h2>
+                        <p>Basic player information.</p>
+                    </div>
+
+                </div>
+
+                <div class="player-info-list">
+
+                    <div class="player-info-item">
+                        <span class="player-info-label">First Name</span>
+                        <span class="player-info-value">
+                            @player.FirstName
+                        </span>
+                    </div>
+
+                    <div class="player-info-item">
+                        <span class="player-info-label">Last Name</span>
+                        <span class="player-info-value">
+                            @player.LastName
+                        </span>
+                    </div>
+
+                    <div class="player-info-item">
+                        <span class="player-info-label">Email</span>
+                        <span class="player-info-value">
+                            @player.Email
+                        </span>
+                    </div>
+
+                    <div class="player-info-item">
+                        <span class="player-info-label">Rating</span>
+                        <span class="player-rating">
+                            @player.Rating
+                        </span>
+                    </div>
+
+                    <div class="player-info-item">
+                        <span class="player-info-label">Member Since</span>
+                        <span class="player-info-value">
+                            @player.CreatedDate.ToShortDateString()
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="app-card">
+
+                <div class="app-card-header">
+
+                    <div>
+                        <h2>Round Statistics</h2>
+                        <p>Completed round performance.</p>
+                    </div>
+
+                </div>
+
+                @if (statistics is null)
+                {
+                    <p>Loading statistics...</p>
+                }
+                else
+                {
+                    <div class="player-stat-grid">
+
+                        <div class="player-stat-card">
+
+                            <div class="player-stat-icon">
+                                🥏
+                            </div>
+
+                            <div>
+
+                                <div class="player-stat-value">
+                                    @statistics.RoundsPlayed
+                                </div>
+
+                                <div class="player-stat-label">
+                                    Rounds Played
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="player-stat-card">
+
+                            <div class="player-stat-icon">
+                                📊
+                            </div>
+
+                            <div>
+
+                                <div class="player-stat-value">
+                                    @FormatStatisticScore(
+                                        statistics.AverageScore,
+                                        statistics.RoundsPlayed)
+                                </div>
+
+                                <div class="player-stat-label">
+                                    Average Score
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="player-stat-card">
+
+                            <div class="player-stat-icon">
+                                🏆
+                            </div>
+
+                            <div>
+
+                                <div class="player-stat-value">
+                                    @FormatStatisticScore(
+                                        statistics.BestScore,
+                                        statistics.RoundsPlayed)
+                                </div>
+
+                                <div class="player-stat-label">
+                                    Best Score
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="player-stat-card">
+
+                            <div class="player-stat-icon">
+                                📍
+                            </div>
+
+                            <div>
+
+                                <div class="player-stat-value">
+                                    @statistics.CoursesPlayed
+                                </div>
+
+                                <div class="player-stat-label">
+                                    Courses Played
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="app-card player-discs-card">
+
+            <div class="app-card-header">
+
+                <div>
+                    <h2>Disc Bag</h2>
+                    <p>Discs in this player's collection.</p>
+                </div>
+
+                <div class="player-disc-header-actions">
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="OpenAddDisc">
+                    Add Disc
+                </button>
+
+                <a href="@AppRoutes.Discs"
+                   class="btn btn-secondary">
+                    View Bag
+                </a>
+
+            </div>
+
+            </div>
+
+            @if (discs is null)
+            {
+                <div class="player-discs-empty">
+                    <p>Loading discs...</p>
+                </div>
+            }
+            else if (discs.Count == 0)
+            {
+                <div class="player-discs-empty">
+
+                    <div class="player-discs-empty-icon">
+                        🥏
+                    </div>
+
+                    <div>
+                        <h3>No Discs</h3>
+
+                        <p>
+                            This player does not have any discs
+                            in their collection yet.
+                        </p>
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="player-disc-list">
+
+                    @foreach (var disc in discs)
+                    {
+                        <div class="player-disc-row">
+
+                            <div class="player-disc-name">
+                                <strong>@disc.Name</strong>
+                            </div>
+
+                            <div class="player-disc-flight">
+                                <span>Speed</span>
+                                <strong>@disc.Speed</strong>
+                            </div>
+
+                            <div class="player-disc-flight">
+                                <span>Glide</span>
+                                <strong>@disc.Glide</strong>
+                            </div>
+
+                            <div class="player-disc-flight">
+                                <span>Turn</span>
+                                <strong>@disc.Turn</strong>
+                            </div>
+
+                            <div class="player-disc-flight">
+                                <span>Fade</span>
+                                <strong>@disc.Fade</strong>
+                            </div>
+
+                            <div class="player-disc-actions">
+
+                                <button type="button"
+                                        class="disc-action-button disc-edit-button"
+                                        title="Edit disc"
+                                        @onclick="() => EditDisc(disc)">
+                                    ✎
+                                </button>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+        <div class="app-card recent-rounds-card">
+
+            <div class="app-card-header">
+
+                <div>
+                    <h2>Recent Rounds</h2>
+                    <p>
+                        The player's five most recent completed rounds.
+                    </p>
+                </div>
+
+            </div>
+
+            @if (recentRounds is null)
+            {
+                <p>Loading recent rounds...</p>
+            }
+            else if (recentRounds.Count == 0)
+            {
+                <div class="empty-state recent-rounds-empty">
+
+                    <div class="display-4 mb-2">
+                        🥏
+                    </div>
+
+                    <h3>No Completed Rounds</h3>
+
+                    <p>
+                        This player has not completed any rounds yet.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="app-table-container">
+
+                    <table class="table app-table recent-rounds-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Course</th>
+                                <th>Holes</th>
+                                <th>Throws</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var round in recentRounds)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <a href="@AppRoutes.Round(round.Id)">
+                                            <strong>
+                                                @round.PlayedDate.ToShortDateString()
+                                            </strong>
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        @round.CourseName
+                                    </td>
+
+                                    <td>
+                                        @round.HolesPlayed /
+                                        @round.NumberOfHoles
+                                    </td>
+
+                                    <td>
+                                        @round.TotalThrows
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            @FormatScore(
+                                                round.ScoreRelativeToPar)
+                                        </strong>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @if (statistics is not null &&
+                     statistics.RoundsPlayed > recentRounds.Count)
+                {
+                    <div class="recent-rounds-footer">
+
+                        <a href="@AppRoutes.Rounds"
+                           class="btn btn-secondary">
+                            View All Completed Rounds
+                        </a>
+
+                    </div>
+                }
+            }
+
+        </div>
+    }
+
+</div>
+
+@if (showAddDisc)
+{
+    <div class="disc-modal-overlay">
+
+        <div class="disc-modal"
+             @onclick:stopPropagation="true">
+
+            <div class="disc-modal-header">
+
+                <div>
+                    <h3>Add Disc to Bag</h3>
+                    <p>Select a disc from the catalog.</p>
+                </div>
+
+                <button type="button"
+                        class="disc-modal-close"
+                        aria-label="Close"
+                        @onclick="CloseAddDisc">
+                    ×
+                </button>
+
+            </div>
+
+            <div class="disc-modal-body">
+
+                @if (catalogLoading)
+                {
+                    <p>Loading disc catalog...</p>
+                }
+                else if (!string.IsNullOrWhiteSpace(addDiscError))
+                {
+                    <div class="alert alert-danger">
+                        @addDiscError
+                    </div>
+                }
+                else
+                {
+                    <div class="add-disc-selector">
+
+                        <label class="form-label">
+                            Disc
+                        </label>
+
+                        <div class="disc-picker">
+
+                            <button type="button"
+                                    class="disc-picker-button"
+                                    @onclick="ToggleDiscPicker">
+
+                                <span class="disc-picker-selected">
+                                    @SelectedCatalogDisplayName
+                                </span>
+
+                                <span class="disc-picker-arrow">
+                                    @(discPickerOpen ? "▲" : "▼")
+                                </span>
+
+                            </button>
+
+                            @if (discPickerOpen)
+                            {
+                                <div class="disc-picker-menu">
+
+                                    @foreach (var categoryGroup in DiscCategoryGroups)
+                                    {
+                                        var category = categoryGroup.Key;
+                                        var isExpanded = IsCategoryExpanded(category);
+
+                                        <div class="disc-picker-category">
+
+                                            <button type="button"
+                                                    class="disc-picker-category-button"
+                                                    @onclick="() => ToggleCategory(category)">
+
+                                                <span class="disc-picker-category-icon">
+                                                    @(isExpanded ? "−" : "+")
+                                                </span>
+
+                                                <span>
+                                                    @CategoryDisplayName(category)
+                                                </span>
+
+                                            </button>
+
+                                            @if (isExpanded)
+                                            {
+                                                <div class="disc-picker-disc-list">
+
+                                                    @foreach (var catalogDisc in categoryGroup
+                                                        .OrderBy(d => d.Manufacturer)
+                                                        .ThenBy(d => d.Name))
+                                                    {
+                                                        var isSelected =
+                                                            catalogDisc.Id == selectedDiscCatalogId;
+
+                                                        <button type="button"
+                                                                class="disc-picker-disc @(isSelected ? "selected" : "")"
+                                                                @onclick="() => SelectDisc(catalogDisc.Id)">
+
+                                                            <span class="disc-picker-disc-name">
+                                                                @catalogDisc.Manufacturer @catalogDisc.Name
+                                                            </span>
+
+                                                            <span class="disc-picker-disc-flight">
+                                                                @catalogDisc.Speed /
+                                                                @catalogDisc.Glide /
+                                                                @catalogDisc.Turn /
+                                                                @catalogDisc.Fade
+                                                            </span>
+
+                                                        </button>
+                                                    }
+
+                                                </div>
+                                            }
+
+                                        </div>
+                                    }
+
+                                </div>
+                            }
+
+                        </div>
+
+                        @if (selectedDiscCatalogId is not null)
+                        {
+                            var catalogDisc = discCatalog
+                                .FirstOrDefault(
+                                    d => d.Id == selectedDiscCatalogId.Value);
+
+                            if (catalogDisc is not null)
+                            {
+                                <div class="disc-form-preview">
+
+                                    <strong>
+                                        @catalogDisc.Manufacturer
+                                        @catalogDisc.Name
+                                    </strong>
+
+                                    <div>
+                                        @catalogDisc.Category
+                                    </div>
+
+                                    <div class="disc-flight-numbers">
+
+                                        <div class="disc-flight-number">
+                                            <strong>@catalogDisc.Speed</strong>
+                                            <span>Speed</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@catalogDisc.Glide</strong>
+                                            <span>Glide</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@catalogDisc.Turn</strong>
+                                            <span>Turn</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@catalogDisc.Fade</strong>
+                                            <span>Fade</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+                        }
+
+                    </div>
+                }
+
+            </div>
+
+            @if (!catalogLoading &&
+                 string.IsNullOrWhiteSpace(addDiscError))
+            {
+                <div class="disc-modal-footer">
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            disabled="@(selectedDiscCatalogId is null || isAddingDisc)"
+                            @onclick="AddSelectedDisc">
+
+                        @(isAddingDisc ? "Adding..." : "Add Disc")
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CloseAddDisc">
+                        Cancel
+                    </button>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+}
+
+@if (showEditDisc && editingDisc is not null)
+{
+    <div class="disc-modal-overlay">
+
+        <div class="disc-modal"
+             @onclick:stopPropagation="true">
+
+            <div class="disc-modal-header">
+
+                <div>
+                    <h3>Edit Disc</h3>
+                    <p>Select a different disc from the catalog.</p>
+                </div>
+
+                <button type="button"
+                        class="disc-modal-close"
+                        aria-label="Close"
+                        @onclick="CancelEditDisc">
+                    ×
+                </button>
+
+            </div>
+
+            <div class="disc-modal-body">
+
+                @if (!string.IsNullOrWhiteSpace(editDiscError))
+                {
+                    <div class="alert alert-danger">
+                        @editDiscError
+                    </div>
+                }
+
+                <div class="add-disc-selector">
+
+                    <label class="form-label">
+                        Disc
+                    </label>
+
+                    <div class="disc-picker">
+
+                        <button type="button"
+                                class="disc-picker-button"
+                                @onclick="ToggleDiscPicker">
+
+                            <span class="disc-picker-selected">
+                                @SelectedCatalogDisplayName
+                            </span>
+
+                            <span class="disc-picker-arrow">
+                                @(discPickerOpen ? "▲" : "▼")
+                            </span>
+
+                        </button>
+
+                        @if (discPickerOpen)
+                        {
+                            <div class="disc-picker-menu">
+
+                                @foreach (var categoryGroup in DiscCategoryGroups)
+                                {
+                                    var category = categoryGroup.Key;
+                                    var isExpanded = IsCategoryExpanded(category);
+
+                                    <div class="disc-picker-category">
+
+                                        <button type="button"
+                                                class="disc-picker-category-button"
+                                                @onclick="() => ToggleCategory(category)">
+
+                                            <span class="disc-picker-category-icon">
+                                                @(isExpanded ? "−" : "+")
+                                            </span>
+
+                                            <span>
+                                                @CategoryDisplayName(category)
+                                            </span>
+
+                                        </button>
+
+                                        @if (isExpanded)
+                                        {
+                                            <div class="disc-picker-disc-list">
+
+                                                @foreach (var catalogDisc in categoryGroup
+                                                    .OrderBy(d => d.Manufacturer)
+                                                    .ThenBy(d => d.Name))
+                                                {
+                                                    var isSelected =
+                                                        catalogDisc.Id == selectedDiscCatalogId;
+
+                                                    <button type="button"
+                                                            class="disc-picker-disc @(isSelected ? "selected" : "")"
+                                                            @onclick="() => SelectEditDisc(catalogDisc.Id)">
+
+                                                        <span class="disc-picker-disc-name">
+                                                            @catalogDisc.Manufacturer @catalogDisc.Name
+                                                        </span>
+
+                                                        <span class="disc-picker-disc-flight">
+                                                            @catalogDisc.Speed /
+                                                            @catalogDisc.Glide /
+                                                            @catalogDisc.Turn /
+                                                            @catalogDisc.Fade
+                                                        </span>
+
+                                                    </button>
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </div>
+
+                    @if (selectedDiscCatalogId is not null)
+                    {
+                        var catalogDisc = discCatalog
+                            .FirstOrDefault(
+                                d => d.Id == selectedDiscCatalogId.Value);
+
+                        if (catalogDisc is not null)
+                        {
+                            <div class="disc-form-preview">
+
+                                <strong>
+                                    @catalogDisc.Manufacturer
+                                    @catalogDisc.Name
+                                </strong>
+
+                                <div>
+                                    @catalogDisc.Category
+                                </div>
+
+                                <div class="disc-flight-numbers">
+
+                                    <div class="disc-flight-number">
+                                        <strong>@catalogDisc.Speed</strong>
+                                        <span>Speed</span>
+                                    </div>
+
+                                    <div class="disc-flight-number">
+                                        <strong>@catalogDisc.Glide</strong>
+                                        <span>Glide</span>
+                                    </div>
+
+                                    <div class="disc-flight-number">
+                                        <strong>@catalogDisc.Turn</strong>
+                                        <span>Turn</span>
+                                    </div>
+
+                                    <div class="disc-flight-number">
+                                        <strong>@catalogDisc.Fade</strong>
+                                        <span>Fade</span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="disc-modal-footer">
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled="@(selectedDiscCatalogId is null || isUpdatingDisc)"
+                        @onclick="UpdateDiscAsync">
+
+                    @(isUpdatingDisc ? "Saving..." : "Save Changes")
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="CancelEditDisc">
+                    Cancel
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+<style>
+
+    .player-disc-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-left: 10px;
+    }
+
+    .disc-action-button {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+        .disc-action-button:hover {
+            background: #f1f5ff;
+            border-color: #86b7fe;
+        }
+
+    .disc-edit-button {
+        color: #0d6efd;
+    }
+
+    .disc-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .disc-modal {
+        background: white;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .disc-modal-header {
+        padding: 20px;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-shrink: 0;
+    }
+
+        .disc-modal-header h3 {
+            margin: 0 0 4px 0;
+        }
+
+        .disc-modal-header p {
+            margin: 0;
+            color: #6c757d;
+        }
+
+    .disc-modal-close {
+        width: 34px;
+        height: 34px;
+        border: none;
+        background: transparent;
+        color: #6c757d;
+        font-size: 1.8rem;
+        line-height: 1;
+        cursor: pointer;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .disc-modal-close:hover {
+            background: #f1f1f1;
+            color: #212529;
+        }
+
+    .disc-modal-body {
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .disc-modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .disc-picker {
+        position: relative;
+        width: 100%;
+    }
+
+    .disc-picker-button {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+        .disc-picker-button:hover {
+            border-color: #86b7fe;
+        }
+
+    .disc-picker-selected {
+        color: #212529;
+    }
+
+    .disc-picker-arrow {
+        margin-left: 10px;
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+    .disc-picker-menu {
+        margin-top: 4px;
+        width: 100%;
+        max-height: 400px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        z-index: 1100;
+    }
+
+    .disc-picker-category {
+        border-bottom: 1px solid #e9ecef;
+    }
+
+        .disc-picker-category:last-child {
+            border-bottom: none;
+        }
+
+    .disc-picker-category-button {
+        width: 100%;
+        padding: 11px 14px;
+        border: none;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        color: #212529;
+    }
+
+        .disc-picker-category-button:hover {
+            background: #e9ecef;
+        }
+
+    .disc-picker-category-icon {
+        width: 18px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #495057;
+        text-align: center;
+    }
+
+    .disc-picker-disc-list {
+        background: white;
+    }
+
+    .disc-picker-disc {
+        width: 100%;
+        padding: 9px 14px 9px 42px;
+        border: none;
+        border-top: 1px solid #f1f1f1;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        cursor: pointer;
+        color: #212529;
+    }
+
+        .disc-picker-disc:hover {
+            background: #f1f5ff;
+        }
+
+        .disc-picker-disc.selected {
+            background: #e7f1ff;
+            font-weight: 600;
+        }
+
+    .disc-picker-disc-name {
+        flex: 1;
+    }
+
+    .disc-picker-disc-flight {
+        color: #6c757d;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    .disc-form-preview {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+    }
+
+    .disc-flight-numbers {
+        display: flex;
+        gap: 20px;
+        margin-top: 12px;
+    }
+
+    .disc-flight-number {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+        .disc-flight-number strong {
+            font-size: 1.1rem;
+        }
+
+        .disc-flight-number span {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+    .recent-rounds-empty {
+        padding: 25px 20px;
+    }
+
+        .recent-rounds-empty .display-4 {
+            font-size: 2.5rem;
+            margin-bottom: 8px !important;
+        }
+
+        .recent-rounds-empty h3 {
+            margin-bottom: 6px;
+        }
+
+        .recent-rounds-empty p {
+            margin-bottom: 0;
+        }
+
+    @@media (max-width: 600px) {
+
+        .disc-flight-numbers {
+            gap: 12px;
+        }
+
+        .player-disc-row {
+            flex-wrap: wrap;
+        }
+    }
+
+</style>
+
+@code {
+    [Parameter]
+    public int PlayerId { get; set; }
+
+    private Player? player;
+    private PlayerStatistics? statistics;
+    private List<Round>? recentRounds;
+    private List<Disc>? discs;
+
+    private List<DiscCatalog> discCatalog = new();
+
+    private bool showAddDisc;
+    private bool catalogLoading;
+    private bool isAddingDisc;
+    private bool discPickerOpen;
+
+    private bool showEditDisc;
+    private bool isUpdatingDisc;
+
+    private Disc? editingDisc;
+
+    private HashSet<string> expandedCategories =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private string? addDiscError;
+    private string? editDiscError;
+
+    private int? selectedDiscCatalogId;
+
+    private string SelectedCatalogDisplayName
+    {
+        get
+        {
+            if (selectedDiscCatalogId is null)
+            {
+                return "Select a disc...";
+            }
+
+            var catalogDisc = discCatalog
+                .FirstOrDefault(
+                    d => d.Id == selectedDiscCatalogId.Value);
+
+            if (catalogDisc is null)
+            {
+                return "Select a disc...";
+            }
+
+            return $"{catalogDisc.Manufacturer} {catalogDisc.Name}";
+        }
+    }
+
+    private IEnumerable<IGrouping<string, DiscCatalog>> DiscCategoryGroups =>
+        discCatalog
+            .Where(d => !string.IsNullOrWhiteSpace(d.Category))
+            .GroupBy(
+                d => d.Category.Trim(),
+                StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => CategorySortOrder(g.Key))
+            .ThenBy(g => g.Key);
+
+    private static int CategorySortOrder(string category)
+    {
+        return category.Trim().ToLowerInvariant() switch
+        {
+            "putter" => 1,
+            "putters" => 1,
+
+            "midrange" => 2,
+            "midranges" => 2,
+
+            "fairway driver" => 3,
+            "fairway drivers" => 3,
+
+            "distance driver" => 4,
+            "distance drivers" => 4,
+
+            "driver" => 5,
+            "drivers" => 5,
+
+            _ => 99
+        };
+    }
+
+    private static string CategoryDisplayName(string category)
+    {
+        return category.Trim().ToLowerInvariant() switch
+        {
+            "putter" => "PUTTER",
+            "putters" => "PUTTER",
+
+            "midrange" => "MIDRANGE",
+            "midranges" => "MIDRANGE",
+
+            "fairway driver" => "FAIRWAY DRIVER",
+            "fairway drivers" => "FAIRWAY DRIVER",
+
+            "distance driver" => "DISTANCE DRIVER",
+            "distance drivers" => "DISTANCE DRIVER",
+
+            "driver" => "DRIVER",
+            "drivers" => "DRIVER",
+
+            _ => category.ToUpperInvariant()
+        };
+    }
+
+    private bool IsCategoryExpanded(string category)
+    {
+        return expandedCategories.Contains(category);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        player = await ApiService.GetPlayerAsync(PlayerId);
+
+        if (player is not null)
+        {
+            statistics =
+                await ApiService.GetPlayerStatisticsAsync(PlayerId);
+
+            discs =
+                await ApiService.GetPlayerDiscsAsync(PlayerId);
+
+            var rounds =
+                await ApiService.GetRoundsAsync();
+
+            recentRounds = rounds
+                .Where(r => r.PlayerId == PlayerId)
+                .OrderByDescending(r => r.PlayedDate)
+                .Take(5)
+                .ToList();
+        }
+    }
+
+    private async Task OpenAddDisc()
+    {
+        showAddDisc = true;
+        showEditDisc = false;
+        editingDisc = null;
+
+        selectedDiscCatalogId = null;
+        addDiscError = null;
+        editDiscError = null;
+
+        discPickerOpen = false;
+        expandedCategories.Clear();
+
+        if (discCatalog.Count == 0)
+        {
+            catalogLoading = true;
+
+            try
+            {
+                discCatalog =
+                    await ApiService.GetDiscCatalogAsync();
+            }
+            catch (Exception ex)
+            {
+                addDiscError = ex.Message;
+            }
+            finally
+            {
+                catalogLoading = false;
+            }
+        }
+    }
+
+    private void CloseAddDisc()
+    {
+        showAddDisc = false;
+        selectedDiscCatalogId = null;
+        addDiscError = null;
+        discPickerOpen = false;
+        expandedCategories.Clear();
+    }
+
+    private void ToggleDiscPicker()
+    {
+        discPickerOpen = !discPickerOpen;
+    }
+
+    private void ToggleCategory(string category)
+    {
+        if (expandedCategories.Contains(category))
+        {
+            expandedCategories.Remove(category);
+        }
+        else
+        {
+            expandedCategories.Add(category);
+        }
+    }
+
+    private void SelectDisc(int catalogId)
+    {
+        selectedDiscCatalogId = catalogId;
+        addDiscError = null;
+        discPickerOpen = false;
+    }
+
+    private async Task AddSelectedDisc()
+    {
+        if (selectedDiscCatalogId is null)
+        {
+            return;
+        }
+
+        isAddingDisc = true;
+        addDiscError = null;
+
+        try
+        {
+            var disc = new Disc
+            {
+                PlayerId = PlayerId,
+                DiscCatalogId = selectedDiscCatalogId.Value
+            };
+
+            await ApiService.CreateDiscAsync(disc);
+
+            discs =
+                await ApiService.GetPlayerDiscsAsync(PlayerId);
+
+            CloseAddDisc();
+        }
+        catch (Exception ex)
+        {
+            addDiscError = ex.Message;
+        }
+        finally
+        {
+            isAddingDisc = false;
+        }
+    }
+
+    private async Task EditDisc(Disc disc)
+    {
+        editDiscError = null;
+
+        showAddDisc = false;
+        showEditDisc = true;
+
+        editingDisc = disc;
+
+        selectedDiscCatalogId = disc.DiscCatalogId;
+
+        discPickerOpen = false;
+        expandedCategories.Clear();
+
+        if (discCatalog.Count == 0)
+        {
+            catalogLoading = true;
+
+            try
+            {
+                discCatalog =
+                    await ApiService.GetDiscCatalogAsync();
+            }
+            catch (Exception ex)
+            {
+                editDiscError = ex.Message;
+            }
+            finally
+            {
+                catalogLoading = false;
+            }
+        }
+
+        var catalogDisc = discCatalog
+            .FirstOrDefault(d => d.Id == disc.DiscCatalogId);
+
+        if (catalogDisc is not null &&
+            !string.IsNullOrWhiteSpace(catalogDisc.Category))
+        {
+            expandedCategories.Add(
+                catalogDisc.Category.Trim());
+        }
+    }
+
+    private void SelectEditDisc(int catalogId)
+    {
+        selectedDiscCatalogId = catalogId;
+        editDiscError = null;
+        discPickerOpen = false;
+    }
+
+    private void CancelEditDisc()
+    {
+        showEditDisc = false;
+        editingDisc = null;
+        editDiscError = null;
+
+        selectedDiscCatalogId = null;
+        discPickerOpen = false;
+        expandedCategories.Clear();
+    }
+
+    private async Task UpdateDiscAsync()
+    {
+        editDiscError = null;
+
+        if (editingDisc is null ||
+            selectedDiscCatalogId is null)
+        {
+            return;
+        }
+
+        isUpdatingDisc = true;
+
+        try
+        {
+            var updatedDisc = new Disc
+            {
+                Id = editingDisc.Id,
+                PlayerId = editingDisc.PlayerId,
+                DiscCatalogId = selectedDiscCatalogId.Value
+            };
+
+            var updated =
+                await ApiService.UpdateDiscAsync(
+                    editingDisc.Id,
+                    updatedDisc);
+
+            if (updated is null)
+            {
+                editDiscError =
+                    "The disc could not be updated.";
+
+                return;
+            }
+
+            discs =
+                await ApiService.GetPlayerDiscsAsync(PlayerId);
+
+            CancelEditDisc();
+        }
+        catch (Exception ex)
+        {
+            editDiscError =
+                $"Unable to update disc: {ex.Message}";
+        }
+        finally
+        {
+            isUpdatingDisc = false;
+        }
+    }
+
+    private string GetInitials()
+    {
+        if (player is null)
+        {
+            return string.Empty;
+        }
+
+        var firstInitial =
+            string.IsNullOrWhiteSpace(player.FirstName)
+                ? string.Empty
+                : player.FirstName[..1].ToUpper();
+
+        var lastInitial =
+            string.IsNullOrWhiteSpace(player.LastName)
+                ? string.Empty
+                : player.LastName[..1].ToUpper();
+
+        return $"{firstInitial}{lastInitial}";
+    }
+
+    private static string FormatScore(double score)
+    {
+        if (score > 0)
+        {
+            return $"+{score:0.0}";
+        }
+
+        if (score < 0)
+        {
+            return $"{score:0.0}";
+        }
+
+        return "E";
+    }
+
+    private static string FormatScore(int score)
+    {
+        if (score > 0)
+        {
+            return $"+{score}";
+        }
+
+        if (score < 0)
+        {
+            return score.ToString();
+        }
+
+        return "E";
+    }
+
+    private static string FormatStatisticScore(
+        double score,
+        int roundsPlayed)
+    {
+        if (roundsPlayed == 0)
+        {
+            return "—";
+        }
+
+        return FormatScore(score);
+    }
+}

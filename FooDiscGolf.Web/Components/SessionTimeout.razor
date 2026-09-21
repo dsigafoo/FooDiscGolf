@@ -1,0 +1,94 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.JSInterop
+@using FooDiscGolf.Web.Services
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
+@inject SessionTimeoutService SessionTimeoutService
+
+@if (_authenticated)
+{
+    <div style="display:none;"></div>
+}
+
+@code {
+    private bool _authenticated;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+        _authenticated =
+            authState.User.Identity?.IsAuthenticated == true;
+
+        if (_authenticated)
+        {
+            _cts = new CancellationTokenSource();
+
+            _ = MonitorSessionAsync(_cts.Token);
+        }
+    }
+
+    private async Task MonitorSessionAsync(
+        CancellationToken cancellationToken)
+    {
+        //
+        // Check every 5 minutes.
+        //
+        // This is deliberately shorter than the 30-minute timeout.
+        //
+        using var timer =
+            new PeriodicTimer(TimeSpan.FromMinutes(5));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(
+                cancellationToken))
+            {
+                var authenticated =
+                    await CheckSessionAsync();
+
+                if (!authenticated)
+                {
+                    SessionTimeoutService.RedirectToLogin();
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Component was disposed.
+        }
+    }
+
+    private async Task<bool> CheckSessionAsync()
+    {
+        try
+        {
+            return await JS.InvokeAsync<bool>(
+                "FooDiscGolfSession.checkSession");
+        }
+        catch (JSException)
+        {
+            //
+            // If JavaScript is temporarily unavailable, don't
+            // immediately log the user out.
+            //
+            return true;
+        }
+        catch (TaskCanceledException)
+        {
+            return true;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}
+

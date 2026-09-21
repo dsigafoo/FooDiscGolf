@@ -1,0 +1,182 @@
+﻿@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+
+<AppModal Title="Start New Round"
+          Description="Select a player, course, and date to begin a new round."
+          OnClose="OnClose">
+
+    <ChildContent>
+
+        @if (players is null || courses is null)
+        {
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+            else
+            {
+                <p>Loading...</p>
+            }
+        }
+        else
+        {
+            <div class="form-group">
+                <label class="form-label" for="new-round-player">Player</label>
+
+                <select id="new-round-player"
+                        class="form-select"
+                        @bind="selectedPlayerId">
+                    <option value="0">Select a player</option>
+
+                    @foreach (var player in players)
+                    {
+                        <option value="@player.Id">
+                            @player.FirstName @player.LastName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="new-round-course">Course</label>
+
+                <select id="new-round-course"
+                        class="form-select"
+                        @bind="selectedCourseId">
+                    <option value="0">Select a course</option>
+
+                    @foreach (var course in courses)
+                    {
+                        <option value="@course.Id">
+                            @course.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="new-round-date">Date</label>
+
+                <input id="new-round-date"
+                       type="date"
+                       class="form-control"
+                       @bind="playedDate" />
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+        }
+
+    </ChildContent>
+
+    <Footer>
+
+        <button type="button"
+                class="btn btn-secondary"
+                @onclick="OnClose">
+            Cancel
+        </button>
+
+        <button type="button"
+                class="btn btn-primary"
+                disabled="@(players is null || courses is null || isSaving)"
+                @onclick="StartRoundAsync">
+            @(isSaving ? "Starting..." : "Start Round")
+        </button>
+
+    </Footer>
+
+</AppModal>
+
+@code {
+    /// <summary>Raised when the user cancels or closes the popup.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Raised after the round has been created.</summary>
+    [Parameter]
+    public EventCallback<Round> OnCreated { get; set; }
+
+    private List<Player>? players;
+    private List<Course>? courses;
+
+    private int selectedPlayerId;
+    private int selectedCourseId;
+
+    private DateTime playedDate = DateTime.Today;
+
+    private bool isSaving;
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            players = await ApiService.GetPlayersAsync();
+            courses = await ApiService.GetCoursesAsync();
+        }
+        catch (Exception)
+        {
+            players = null;
+            courses = null;
+            errorMessage = "Unable to load players and courses. Please try again.";
+        }
+    }
+
+    private async Task StartRoundAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        errorMessage = null;
+
+        if (selectedPlayerId == 0)
+        {
+            errorMessage = "Please select a player.";
+            return;
+        }
+
+        if (selectedCourseId == 0)
+        {
+            errorMessage = "Please select a course.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            var round = await ApiService.CreateRoundAsync(
+                selectedPlayerId,
+                selectedCourseId,
+                playedDate);
+
+            if (round is null)
+            {
+                errorMessage = "The round could not be created.";
+                return;
+            }
+
+            await OnCreated.InvokeAsync(round);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

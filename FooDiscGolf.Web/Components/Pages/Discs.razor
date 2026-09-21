@@ -1,0 +1,1147 @@
+﻿@page "/discs"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+<PageTitle>My Discs</PageTitle>
+
+<PageHeader Title="My Discs"
+            Description="Manage the discs in a player's bag." />
+
+<div class="page-container">
+
+    <AppCard Title="">
+
+        <ChildContent>
+
+            @if (isLoading)
+            {
+                <div class="app-card">
+                    <p>Loading...</p>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+            else
+            {
+                @if (showPlayerSelector)
+                {
+                    <div class="disc-player-selector">
+
+                        <div class="disc-player-selector-header">
+                            <label for="playerSelect">Player</label>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-link"
+                                    @onclick="ShowMyDiscs">
+                                View My Discs
+                            </button>
+
+                        </div>
+
+                        <select id="playerSelect"
+                                class="form-select"
+                                value="@selectedPlayerId"
+                                @onchange="PlayerChanged">
+
+                            <option value="0">Select a player...</option>
+
+                            @foreach (var player in players)
+                            {
+                                <option value="@player.Id">
+                                    @player.FirstName @player.LastName
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+                }
+                else if (selectedPlayerId > 0)
+                {
+                    <div class="disc-view-switcher">
+
+                        <button type="button"
+                                class="btn btn-sm btn-link"
+                                @onclick="ShowOtherPlayers">
+                            View Another Player's Discs
+                        </button>
+
+                    </div>
+                }
+
+                @if (selectedPlayerId == 0)
+                {
+                    <div class="empty-state">
+
+                        <div class="display-4 mb-3">
+                            🥏
+                        </div>
+
+                        <h3>Player Not Found</h3>
+
+                        <p>
+                            Your player record could not be found.
+                        </p>
+
+                        @if (players.Count > 0)
+                        {
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    @onclick="ShowOtherPlayers">
+                                Select a Player
+                            </button>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="disc-page-header">
+
+                        <div>
+
+                            <h2>
+                                @SelectedPlayerName's Discs
+                            </h2>
+
+                            <p>
+                                @discs.Count disc@(discs.Count == 1 ? "" : "s")
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                @onclick="ShowAddDisc">
+                            + Add Disc
+                        </button>
+
+                    </div>
+
+                    @if (discs.Count == 0)
+                    {
+                        <div class="empty-state">
+
+                            <div class="display-4 mb-3">
+                                🥏
+                            </div>
+
+                            <h3>No Discs</h3>
+
+                            <p>
+                                This player doesn't have any discs yet.
+                            </p>
+
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    @onclick="ShowAddDisc">
+                                Add First Disc
+                            </button>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="disc-catalog-grid">
+
+                            @foreach (var disc in discs)
+                            {
+                                <div class="disc-card">
+
+                                    <button type="button"
+                                            class="disc-card-view"
+                                            @onclick="() => ViewDiscDetails(disc)">
+                                        View Details
+                                    </button>
+
+                                    <div class="disc-card-header">
+
+                                        <div>
+
+                                            <div class="disc-card-title">
+                                                @disc.Name
+                                            </div>
+
+                                            <div class="disc-card-category">
+                                                @disc.Manufacturer
+
+                                                @if (!string.IsNullOrWhiteSpace(disc.Category))
+                                                {
+                                                    <span>
+                                                        • @disc.Category
+                                                    </span>
+                                                }
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="disc-card-actions">
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    @onclick="() => EditDisc(disc)"
+                                                    @onclick:stopPropagation="true">
+                                                Edit
+                                            </button>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    @onclick="() => DeleteDisc(disc)"
+                                                    @onclick:stopPropagation="true">
+                                                Delete
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="disc-flight-numbers">
+
+                                        <div class="disc-flight-number">
+                                            <strong>@disc.Speed</strong>
+                                            <span>Speed</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@disc.Glide</strong>
+                                            <span>Glide</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@disc.Turn</strong>
+                                            <span>Turn</span>
+                                        </div>
+
+                                        <div class="disc-flight-number">
+                                            <strong>@disc.Fade</strong>
+                                            <span>Fade</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+                }
+            }
+
+        </ChildContent>
+
+    </AppCard>
+
+</div>
+
+
+@if (showDiscForm)
+{
+    <div class="disc-modal-overlay">
+
+        <div class="disc-modal">
+
+            <div class="disc-modal-header">
+
+                <h3>
+                    @(editingDisc is null ? "Add Disc" : "Edit Disc")
+                </h3>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        @onclick="CloseDiscForm">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="disc-modal-body">
+
+                <label class="form-label">
+                    Disc
+                </label>
+
+                <div class="disc-picker">
+
+                    <button type="button"
+                            class="disc-picker-button"
+                            @onclick="ToggleDiscPicker">
+
+                        <span class="disc-picker-selected">
+                            @SelectedCatalogDisplayName
+                        </span>
+
+                        <span class="disc-picker-arrow">
+                            @(discPickerOpen ? "▲" : "▼")
+                        </span>
+
+                    </button>
+
+                    @if (discPickerOpen)
+                    {
+                        <div class="disc-picker-menu">
+
+                            <div class="disc-picker-search">
+
+                                <input type="text"
+                                       class="form-control"
+                                       placeholder="Search discs..."
+                                       @bind="discSearchText"
+                                       @bind:event="oninput" />
+
+                            </div>
+
+                            @if (!DiscCategoryGroups.Any())
+                            {
+                                <div class="disc-picker-no-results">
+                                    No discs found.
+                                </div>
+                            }
+                            else
+                            {
+                                @foreach (var categoryGroup in DiscCategoryGroups)
+                                {
+                                    var category = categoryGroup.Key;
+
+                                    var isExpanded =
+                                        IsCategoryExpanded(category);
+
+                                    <div class="disc-picker-category">
+
+                                        <button type="button"
+                                                class="disc-picker-category-button"
+                                                @onclick="() => ToggleCategory(category)">
+
+                                            <span class="disc-picker-category-icon">
+                                                @(isExpanded ? "−" : "+")
+                                            </span>
+
+                                            <span>
+                                                @CategoryDisplayName(category)
+                                            </span>
+
+                                        </button>
+
+                                        @if (isExpanded)
+                                        {
+                                            <div class="disc-picker-disc-list">
+
+                                                @foreach (var catalogDisc in categoryGroup
+                                                    .OrderBy(d => d.Manufacturer)
+                                                    .ThenBy(d => d.Name))
+                                                {
+                                                    var isSelected =
+                                                        catalogDisc.Id == selectedCatalogId;
+
+                                                    <button type="button"
+                                                            class="disc-picker-disc @(isSelected ? "selected" : "")"
+                                                            @onclick="() => SelectCatalogDisc(catalogDisc.Id)">
+
+                                                        <span class="disc-picker-disc-name">
+                                                            @catalogDisc.Manufacturer @catalogDisc.Name
+                                                        </span>
+
+                                                        <span class="disc-picker-disc-flight">
+                                                            @catalogDisc.Speed /
+                                                            @catalogDisc.Glide /
+                                                            @catalogDisc.Turn /
+                                                            @catalogDisc.Fade
+                                                        </span>
+
+                                                    </button>
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+                                }
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+                @if (selectedCatalogId > 0)
+                {
+                    var catalogDisc = discCatalog
+                        .FirstOrDefault(d => d.Id == selectedCatalogId);
+
+                    if (catalogDisc is not null)
+                    {
+                        <div class="disc-form-preview">
+
+                            <strong>
+                                @catalogDisc.Manufacturer @catalogDisc.Name
+                            </strong>
+
+                            <div>
+                                @catalogDisc.Category
+                            </div>
+
+                            <div class="disc-flight-numbers">
+
+                                <div class="disc-flight-number">
+                                    <strong>@catalogDisc.Speed</strong>
+                                    <span>Speed</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@catalogDisc.Glide</strong>
+                                    <span>Glide</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@catalogDisc.Turn</strong>
+                                    <span>Turn</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@catalogDisc.Fade</strong>
+                                    <span>Fade</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+                }
+
+            </div>
+
+            <div class="disc-modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="CloseDiscForm">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled="@(selectedCatalogId == 0 || isSaving)"
+                        @onclick="SaveDisc">
+
+                    @(isSaving
+                        ? "Saving..."
+                        : editingDisc is null
+                            ? "Add Disc"
+                            : "Save Changes")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+
+<style>
+    /* =========================================================
+       PLAYER SELECTOR
+       ========================================================= */
+
+    .disc-player-selector {
+        margin-bottom: 20px;
+    }
+
+    .disc-player-selector-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .disc-player-selector-header label {
+        margin-bottom: 0;
+        font-weight: 600;
+    }
+
+    .disc-view-switcher {
+        margin-bottom: 10px;
+        text-align: right;
+    }
+
+
+    /* =========================================================
+       DISC CARDS
+       ========================================================= */
+
+    .disc-card {
+        cursor: pointer;
+    }
+
+    .disc-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+
+    /* =========================================================
+       DISC MODAL
+       ========================================================= */
+
+    .disc-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .disc-modal {
+        background: white;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .disc-modal-header {
+        padding: 20px;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .disc-modal-header h3 {
+        margin: 0;
+    }
+
+    .disc-modal-body {
+        padding: 20px;
+    }
+
+    .disc-modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+
+    /* =========================================================
+       CUSTOM DISC PICKER
+       ========================================================= */
+
+    .disc-picker {
+        position: relative;
+        width: 100%;
+    }
+
+    .disc-picker-button {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .disc-picker-button:hover {
+        border-color: #86b7fe;
+    }
+
+    .disc-picker-selected {
+        color: #212529;
+    }
+
+    .disc-picker-arrow {
+        margin-left: 10px;
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+
+    /* =========================================================
+       PICKER MENU
+       ========================================================= */
+
+    .disc-picker-menu {
+        margin-top: 4px;
+        width: 100%;
+        max-height: 400px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        z-index: 1100;
+    }
+
+
+    /* =========================================================
+       PICKER SEARCH
+       ========================================================= */
+
+    .disc-picker-search {
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .disc-picker-search input {
+        width: 100%;
+    }
+
+    .disc-picker-no-results {
+        padding: 20px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+
+    /* =========================================================
+       CATEGORY ROWS
+       ========================================================= */
+
+    .disc-picker-category {
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .disc-picker-category:last-child {
+        border-bottom: none;
+    }
+
+    .disc-picker-category-button {
+        width: 100%;
+        padding: 11px 14px;
+        border: none;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        color: #212529;
+    }
+
+    .disc-picker-category-button:hover {
+        background: #e9ecef;
+    }
+
+    .disc-picker-category-icon {
+        width: 18px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #495057;
+        text-align: center;
+    }
+
+
+    /* =========================================================
+       DISCS WITHIN A CATEGORY
+       ========================================================= */
+
+    .disc-picker-disc-list {
+        background: white;
+    }
+
+    .disc-picker-disc {
+        width: 100%;
+        padding: 9px 14px 9px 42px;
+        border: none;
+        border-top: 1px solid #f1f1f1;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        cursor: pointer;
+        color: #212529;
+    }
+
+    .disc-picker-disc:hover {
+        background: #f1f5ff;
+    }
+
+    .disc-picker-disc.selected {
+        background: #e7f1ff;
+        font-weight: 600;
+    }
+
+    .disc-picker-disc-name {
+        flex: 1;
+    }
+
+    .disc-picker-disc-flight {
+        color: #6c757d;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       SELECTED DISC PREVIEW
+       ========================================================= */
+
+    .disc-form-preview {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+    }
+</style>
+
+
+@code
+{
+    private List<Player> players = new();
+    private List<Disc> discs = new();
+    private List<DiscCatalog> discCatalog = new();
+
+    private int selectedPlayerId;
+    private bool showPlayerSelector;
+
+    private bool isLoading = true;
+    private bool isSaving;
+    private bool showDiscForm;
+
+    private string? errorMessage;
+
+    private int selectedCatalogId;
+    private Disc? editingDisc;
+
+    private bool discPickerOpen;
+
+    private string discSearchText = string.Empty;
+
+    private HashSet<string> expandedCategories =
+        new(StringComparer.OrdinalIgnoreCase);
+
+
+    private string SelectedPlayerName =>
+        players.FirstOrDefault(p => p.Id == selectedPlayerId) is Player player
+            ? $"{player.FirstName} {player.LastName}"
+            : "Player";
+
+
+    private string SelectedCatalogDisplayName
+    {
+        get
+        {
+            if (selectedCatalogId == 0)
+            {
+                return "Select a disc...";
+            }
+
+            var catalogDisc = discCatalog
+                .FirstOrDefault(d => d.Id == selectedCatalogId);
+
+            if (catalogDisc is null)
+            {
+                return "Select a disc...";
+            }
+
+            return $"{catalogDisc.Manufacturer} {catalogDisc.Name}";
+        }
+    }
+
+
+    private IEnumerable<IGrouping<string, DiscCatalog>> DiscCategoryGroups =>
+        discCatalog
+            .Where(d =>
+                !string.IsNullOrWhiteSpace(d.Category) &&
+                (string.IsNullOrWhiteSpace(discSearchText) ||
+                 d.Name.Contains(
+                     discSearchText,
+                     StringComparison.OrdinalIgnoreCase) ||
+                 d.Manufacturer.Contains(
+                     discSearchText,
+                     StringComparison.OrdinalIgnoreCase)))
+            .GroupBy(
+                d => d.Category.Trim(),
+                StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => CategorySortOrder(g.Key))
+            .ThenBy(g => g.Key);
+
+
+    private static int CategorySortOrder(string category)
+    {
+        return category.Trim().ToLowerInvariant() switch
+        {
+            "putter" => 1,
+            "putters" => 1,
+
+            "midrange" => 2,
+            "midranges" => 2,
+
+            "fairway driver" => 3,
+            "fairway drivers" => 3,
+
+            "distance driver" => 4,
+            "distance drivers" => 4,
+
+            "driver" => 5,
+            "drivers" => 5,
+
+            _ => 99
+        };
+    }
+
+
+    private static string CategoryDisplayName(string category)
+    {
+        return category.Trim().ToLowerInvariant() switch
+        {
+            "putter" => "PUTTER",
+            "putters" => "PUTTER",
+
+            "midrange" => "MIDRANGE",
+            "midranges" => "MIDRANGE",
+
+            "fairway driver" => "FAIRWAY DRIVER",
+            "fairway drivers" => "FAIRWAY DRIVER",
+
+            "distance driver" => "DISTANCE DRIVER",
+            "distance drivers" => "DISTANCE DRIVER",
+
+            "driver" => "DRIVER",
+            "drivers" => "DRIVER",
+
+            _ => category.ToUpperInvariant()
+        };
+    }
+
+
+    private bool IsCategoryExpanded(string category)
+    {
+        if (!string.IsNullOrWhiteSpace(discSearchText))
+        {
+            return true;
+        }
+
+        return expandedCategories.Contains(category);
+    }
+
+
+    private void ToggleDiscPicker()
+    {
+        discPickerOpen = !discPickerOpen;
+    }
+
+
+    private void ToggleCategory(string category)
+    {
+        if (expandedCategories.Contains(category))
+        {
+            expandedCategories.Remove(category);
+        }
+        else
+        {
+            expandedCategories.Add(category);
+        }
+    }
+
+
+    private void SelectCatalogDisc(int catalogId)
+    {
+        selectedCatalogId = catalogId;
+        discPickerOpen = false;
+        discSearchText = string.Empty;
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            players = await ApiService.GetPlayersAsync();
+
+            discCatalog = await ApiService.GetDiscCatalogAsync();
+
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            var email =
+                authenticationState.User.FindFirstValue(ClaimTypes.Email);
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                var player = players.FirstOrDefault(p =>
+                    !string.IsNullOrWhiteSpace(p.Email) &&
+                    string.Equals(
+                        p.Email,
+                        email,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (player is not null)
+                {
+                    selectedPlayerId = player.Id;
+
+                    await LoadPlayerDiscs();
+                }
+                else
+                {
+                    errorMessage =
+                        "Your user account is not associated with a player.";
+                }
+            }
+            else
+            {
+                errorMessage =
+                    "Unable to determine the email address for the logged-in user.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Unable to load disc information: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+    private async Task PlayerChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var playerId))
+        {
+            selectedPlayerId = playerId;
+
+            if (selectedPlayerId > 0)
+            {
+                showPlayerSelector = true;
+                await LoadPlayerDiscs();
+            }
+            else
+            {
+                discs = new List<Disc>();
+            }
+        }
+    }
+
+
+    private async Task LoadPlayerDiscs()
+    {
+        try
+        {
+            errorMessage = null;
+
+            discs = await ApiService.GetPlayerDiscsAsync(
+                selectedPlayerId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Unable to load discs: {ex.Message}";
+
+            discs = new List<Disc>();
+        }
+    }
+
+
+    private void ShowOtherPlayers()
+    {
+        showPlayerSelector = true;
+    }
+
+
+    private async Task ShowMyDiscs()
+    {
+        showPlayerSelector = false;
+
+        var authenticationState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var email =
+            authenticationState.User.FindFirstValue(ClaimTypes.Email);
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return;
+        }
+
+        var player = players.FirstOrDefault(p =>
+            !string.IsNullOrWhiteSpace(p.Email) &&
+            string.Equals(
+                p.Email,
+                email,
+                StringComparison.OrdinalIgnoreCase));
+
+        if (player is null)
+        {
+            return;
+        }
+
+        selectedPlayerId = player.Id;
+
+        await LoadPlayerDiscs();
+    }
+
+
+    private void ShowAddDisc()
+    {
+        editingDisc = null;
+        selectedCatalogId = 0;
+        discPickerOpen = false;
+        discSearchText = string.Empty;
+        expandedCategories.Clear();
+
+        showDiscForm = true;
+        errorMessage = null;
+    }
+
+
+    private void EditDisc(Disc disc)
+    {
+        editingDisc = disc;
+        selectedCatalogId = disc.DiscCatalogId;
+
+        discPickerOpen = false;
+        discSearchText = string.Empty;
+        expandedCategories.Clear();
+
+        var catalogDisc = discCatalog
+            .FirstOrDefault(d => d.Id == disc.DiscCatalogId);
+
+        if (catalogDisc is not null &&
+            !string.IsNullOrWhiteSpace(catalogDisc.Category))
+        {
+            expandedCategories.Add(catalogDisc.Category.Trim());
+        }
+
+        showDiscForm = true;
+        errorMessage = null;
+    }
+
+
+    private void CloseDiscForm()
+    {
+        showDiscForm = false;
+        editingDisc = null;
+        selectedCatalogId = 0;
+
+        discPickerOpen = false;
+        discSearchText = string.Empty;
+        expandedCategories.Clear();
+    }
+
+
+    private async Task SaveDisc()
+    {
+        if (selectedPlayerId == 0 || selectedCatalogId == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            isSaving = true;
+            errorMessage = null;
+
+            if (editingDisc is null)
+            {
+                var newDisc = new Disc
+                {
+                    PlayerId = selectedPlayerId,
+                    DiscCatalogId = selectedCatalogId
+                };
+
+                var created =
+                    await ApiService.CreateDiscAsync(newDisc);
+
+                if (created is null)
+                {
+                    throw new InvalidOperationException(
+                        "The disc could not be created.");
+                }
+            }
+            else
+            {
+                var updatedDisc = new Disc
+                {
+                    Id = editingDisc.Id,
+                    PlayerId = editingDisc.PlayerId,
+                    DiscCatalogId = selectedCatalogId
+                };
+
+                var updated =
+                    await ApiService.UpdateDiscAsync(
+                        editingDisc.Id,
+                        updatedDisc);
+
+                if (updated is null)
+                {
+                    throw new InvalidOperationException(
+                        "The disc could not be updated.");
+                }
+            }
+
+            CloseDiscForm();
+
+            await LoadPlayerDiscs();
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Unable to save disc: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+
+    private async Task DeleteDisc(Disc disc)
+    {
+        try
+        {
+            errorMessage = null;
+
+            await ApiService.DeleteDiscAsync(disc.Id);
+
+            discs.Remove(disc);
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Unable to delete disc: {ex.Message}";
+        }
+    }
+
+
+    private void ViewDiscDetails(Disc disc)
+    {
+        Navigation.NavigateTo(
+            $"/discs/catalog/{disc.DiscCatalogId}");
+    }
+}

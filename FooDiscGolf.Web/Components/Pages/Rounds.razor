@@ -1,0 +1,394 @@
+﻿@page "/rounds"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Rounds</PageTitle>
+
+<PageHeader Title="Rounds"
+            Description="Track your rounds and review your disc golf scores." />
+
+@if (rounds is null)
+{
+    <div class="app-card">
+        <p>Loading rounds...</p>
+    </div>
+}
+else
+{
+    <AppCard Title="Rounds">
+
+        <Actions>
+
+            <div class="disc-header-actions">
+
+                <button type="button"
+                        class="search-toggle-button"
+                        @onclick="ToggleSearch">
+                    🔍 @(showSearch ? "Hide Search" : "Search")
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="OpenNewRound">
+                    Start New Round
+                </button>
+
+            </div>
+
+        </Actions>
+
+        <ChildContent>
+
+            <SearchPanel ShowSearch="@showSearch"
+                         Value="@searchText"
+                         Placeholder="Search by player, course, or date..."
+                         InputId="round-search"
+                         PageSize="@pageSize"
+                         PageSizeOptions="@pageSizeOptions"
+                         OnInput="SearchChanged"
+                         OnPageSizeChanged="ChangePageSize"
+                         OnSearchClosed="HideSearch" />
+
+            @if (!filteredRounds.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="display-4 mb-3">
+                        🥏
+                    </div>
+
+                    @if (rounds.Count == 0)
+                    {
+                        <h3>No Rounds Yet</h3>
+
+                        <p>Start a round to begin tracking your score.</p>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                @onclick="OpenNewRound">
+                            Start New Round
+                        </button>
+                    }
+                    else
+                    {
+                        <h3>No Rounds Found</h3>
+
+                        <p>Try changing your search.</p>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="disc-pagination-summary">
+                    Showing @FirstRecord-@LastRecord of @filteredRounds.Count rounds
+                </div>
+
+                <div class="app-table-container">
+
+                    <table class="table app-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Player</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>Holes</th>
+                                <th>Throws</th>
+                                <th>Par</th>
+                                <th>Score</th>
+                                <th>Scorecard</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var round in PagedRounds)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <a href="@AppRoutes.Round(round.Id)">
+                                            @round.PlayedDate.ToShortDateString()
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        @round.PlayerName
+                                    </td>
+
+                                    <td>
+                                        @round.CourseName
+                                    </td>
+
+                                    <td>
+                                        @if (round.IsCompleted)
+                                        {
+                                            <span class="badge bg-success">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">In Progress</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @FormatHoles(round)
+                                    </td>
+
+                                    <td>
+                                        @round.TotalThrows
+                                    </td>
+
+                                    <td>
+                                        @round.TotalPar
+                                    </td>
+
+                                    <td>
+                                        <span class="round-score">
+                                            @FormatScore(round.ScoreRelativeToPar)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a href="@AppRoutes.Round(round.Id)">
+                                            @(round.IsCompleted ? "View" : "Continue")
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="disc-pagination">
+
+                    <div class="disc-pagination-info">
+                        Showing @FirstRecord-@LastRecord of @filteredRounds.Count rounds
+                    </div>
+
+                    <div class="disc-pagination-controls">
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == 1)"
+                                @onclick="PreviousPage">
+                            Previous
+                        </button>
+
+                        @foreach (var page in PageNumbers)
+                        {
+                            <button type="button"
+                                    class="pagination-button @(page == currentPage ? "active" : "")"
+                                    @onclick="() => GoToPage(page)">
+                                @(page)
+                            </button>
+                        }
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == TotalPages)"
+                                @onclick="NextPage">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </ChildContent>
+
+    </AppCard>
+}
+
+@if (showNewRound)
+{
+    <NewRoundModal OnClose="CloseNewRound"
+                   OnCreated="RoundCreated" />
+}
+
+@code
+{
+    [SupplyParameterFromQuery]
+    public int? PlayerId { get; set; }
+
+    // In-progress rounds first, then completed rounds (newest first,
+    // as returned by the API).
+    private List<Round>? rounds;
+
+    private string searchText = string.Empty;
+
+    private bool showSearch;
+
+    private bool showNewRound;
+
+    private int currentPage = 1;
+
+    private int pageSize = 25;
+
+    private readonly int[] pageSizeOptions = { 10, 25, 50, 100 };
+
+    private List<Round> filteredRounds =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? rounds ?? new List<Round>()
+            : (rounds ?? new List<Round>())
+                .Where(r =>
+                    r.PlayerName.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    r.CourseName.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    r.PlayedDate.ToShortDateString().Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+    private IEnumerable<Round> PagedRounds =>
+        filteredRounds
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private int TotalPages =>
+        Math.Max(
+            1,
+            (int)Math.Ceiling(
+                filteredRounds.Count / (double)pageSize));
+
+    private int FirstRecord =>
+        filteredRounds.Count == 0
+            ? 0
+            : ((currentPage - 1) * pageSize) + 1;
+
+    private int LastRecord =>
+        Math.Min(
+            currentPage * pageSize,
+            filteredRounds.Count);
+
+    private IEnumerable<int> PageNumbers =>
+        Enumerable.Range(1, TotalPages);
+
+    private void ToggleSearch()
+    {
+        if (showSearch)
+        {
+            HideSearch();
+            return;
+        }
+
+        showSearch = true;
+    }
+
+    private void HideSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        showSearch = false;
+    }
+
+    private void OpenNewRound()
+    {
+        showNewRound = true;
+    }
+
+    private void CloseNewRound()
+    {
+        showNewRound = false;
+    }
+
+    private void RoundCreated(Round round)
+    {
+        showNewRound = false;
+
+        Navigation.NavigateTo(AppRoutes.CurrentRounds);
+    }
+
+    private void SearchChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+    }
+
+    private void ChangePageSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var newPageSize))
+        {
+            pageSize = newPageSize;
+            currentPage = 1;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var currentRounds =
+            await ApiService.GetCurrentRoundsAsync(PlayerId);
+
+        var completedRounds =
+            await ApiService.GetRoundsAsync(PlayerId);
+
+        rounds = currentRounds
+            .Concat(completedRounds)
+            .ToList();
+    }
+
+    private static string FormatHoles(Round round)
+    {
+        return round.IsCompleted
+            ? round.NumberOfHoles.ToString()
+            : $"{round.HolesPlayed} / {round.NumberOfHoles}";
+    }
+
+    private static string FormatScore(int score)
+    {
+        if (score > 0)
+        {
+            return $"+{score}";
+        }
+
+        if (score < 0)
+        {
+            return score.ToString();
+        }
+
+        return "E";
+    }
+}

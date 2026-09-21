@@ -1,0 +1,39 @@
+﻿<div class="app-card">
+
+    <div class="app-card-header">
+
+        <div>
+            <h2>@Title</h2>
+
+            @if (!string.IsNullOrWhiteSpace(Subtitle))
+            {
+                <p>@Subtitle</p>
+            }
+        </div>
+
+        @if (Actions != null)
+        {
+            <div class="app-card-actions">
+                @Actions
+            </div>
+        }
+
+    </div>
+
+    @ChildContent
+
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Subtitle { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

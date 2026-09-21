@@ -1,0 +1,41 @@
+## Visual Studio / .NET build artifacts
+.vs/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.log
+TestResults/
+*.trx
+
+## Per-user IDE settings
+## (FooDiscGolf.slnLaunch.user holds the Api+Web multi-startup profile; remove
+## that line from this file if you want to share it with collaborators.)
+*.user
+*.suo
+*.userprefs
+*.rsuser
+launchSettings.json.user
+
+## Other editors
+.idea/
+.vscode/
+*.swp
+
+## Local configuration and secrets - never commit these
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.env
+.env
+
+## Local databases
+*.mdf
+*.ldf
+*.db
+*.sqlite
+
+## OS files
+.DS_Store
+Thumbs.db

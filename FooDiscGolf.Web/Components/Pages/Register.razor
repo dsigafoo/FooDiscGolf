@@ -1,0 +1,156 @@
+﻿@page "/register"
+@rendermode InteractiveServer
+
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+
+<PageTitle>Register</PageTitle>
+
+<div class="page-container">
+
+    <PageHeader Title="Register"
+                Description="Create your FooDiscGolf account." />
+
+    <div class="app-card login-card">
+
+        <EditForm Model="@registerModel"
+                  OnValidSubmit="@RegisterAsync"
+                  FormName="registerForm">
+
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <input id="email"
+                       @bind="registerModel.Email"
+                       @bind:event="oninput"
+                       class="form-control"
+                       type="email"
+                       autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input id="password"
+                       @bind="registerModel.Password"
+                       @bind:event="oninput"
+                       class="form-control"
+                       type="password"
+                       autocomplete="new-password" />
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+
+                <input id="confirmPassword"
+                       @bind="registerModel.ConfirmPassword"
+                       @bind:event="oninput"
+                       class="form-control"
+                       type="password"
+                       autocomplete="new-password" />
+            </div>
+
+            @if (registrationError is not null)
+            {
+                <div class="alert alert-danger">
+                    @registrationError
+                </div>
+            }
+
+            @if (confirmationUrl is not null)
+            {
+                <div class="alert alert-success">
+                    <strong>Registration successful!</strong>
+
+                    <p>
+                        Your account has been created.
+                        Please confirm your email address before logging in.
+                    </p>
+
+                    <a href="@confirmationUrl"
+                       class="btn btn-primary">
+                        Confirm Email Address
+                    </a>
+                </div>
+            }
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Register
+            </button>
+
+            <a href="@AppRoutes.Login"
+               class="btn btn-primary">
+                Login
+            </a>
+
+        </EditForm>
+
+    </div>
+
+</div>
+
+@code
+{
+    private RegisterModel registerModel = new();
+
+private string? confirmationUrl;
+
+    private string? registrationError;
+
+    private async Task RegisterAsync()
+    {
+        registrationError = null;
+        confirmationUrl = null;
+
+        if (string.IsNullOrWhiteSpace(registerModel.Email))
+        {
+            registrationError = "Email is required.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(registerModel.Password))
+        {
+            registrationError = "Password is required.";
+            return;
+        }
+
+        if (registerModel.Password != registerModel.ConfirmPassword)
+        {
+            registrationError = "Passwords do not match.";
+            return;
+        }
+
+        try
+        {
+            var result = await ApiService.RegisterAsync(
+                registerModel.Email,
+                registerModel.Password);
+
+            if (result is null)
+            {
+                registrationError = "Unable to create your account.";
+                return;
+            }
+
+            confirmationUrl = result;
+        }
+        catch (Exception ex)
+        {
+            registrationError = ex.Message;
+        }
+    }
+
+    private class RegisterModel
+    {
+        public string Email { get; set; } = string.Empty;
+
+        public string Password { get; set; } = string.Empty;
+
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+
+}

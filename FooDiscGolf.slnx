@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FooDiscGolf.Api/FooDiscGolf.Api.csproj" />
+  <Project Path="FooDiscGolf.Web/FooDiscGolf.Web.csproj" Id="7a1c65d7-9348-4e77-90c7-02107589dab3" />
+</Solution>

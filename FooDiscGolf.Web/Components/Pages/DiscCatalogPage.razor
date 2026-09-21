@@ -1,0 +1,480 @@
+﻿@page "/disc-catalog"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Services
+@using WebDiscCatalog = FooDiscGolf.Web.Models.DiscCatalog
+
+@inject FooDiscGolfApiService ApiService
+
+<PageTitle>Disc Catalog</PageTitle>
+
+<PageHeader Title="Disc Catalog"
+            Description="Browse the available discs." />
+
+@if (isLoading)
+{
+    <div class="app-card">
+        <p>Loading discs...</p>
+    </div>
+}
+else
+{
+    <AppCard Title="Discs">
+
+        <Actions>
+
+            <div class="disc-header-actions">
+
+                <div class="view-toggle">
+
+                    <button type="button"
+                            class="view-toggle-button @(viewMode == "grid" ? "active" : "")"
+                            @onclick="SetGridView">
+                        ▦ Grid
+                    </button>
+
+                    <button type="button"
+                            class="view-toggle-button @(viewMode == "list" ? "active" : "")"
+                            @onclick="SetListView">
+                        ☰ List
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        class="search-toggle-button"
+                        @onclick="ToggleSearch">
+                    🔍 @(showSearch ? "Hide Search" : "Search")
+                </button>
+
+                <a href="@AppRoutes.Discs" class="btn btn-primary">
+                    My Discs
+                </a>
+
+            </div>
+
+        </Actions>
+
+        <ChildContent>
+
+            <SearchPanel ShowSearch="@showSearch"
+                         Value="@searchText"
+                         Placeholder="Search by manufacturer or disc name..."
+                         InputId="disc-search"
+                         PageSize="@pageSize"
+                         PageSizeOptions="@pageSizeOptions"
+                         OnInput="SearchChanged"
+                         OnPageSizeChanged="ChangePageSize"
+                         OnSearchClosed="HideSearch" />
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+
+            @if (!FilteredDiscCatalog.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="display-4 mb-3">
+                        🥏
+                    </div>
+
+                    <h3>No Discs Found</h3>
+
+                    <p>Try changing your search.</p>
+
+                </div>
+            }
+            else if (viewMode == "grid")
+            {
+                <div class="disc-pagination-summary">
+                    Showing @FirstRecord-@LastRecord of @FilteredDiscCatalog.Count() discs
+                </div>
+
+                <div class="disc-catalog-grid">
+
+                    @foreach (var disc in PagedDiscCatalog)
+                    {
+                        <a href="@($"/discs/catalog/{disc.Id}")"
+                           class="disc-card">
+
+                            <div class="disc-card-header">
+
+                                <div>
+
+                                    <div class="disc-card-title">
+                                        @disc.Manufacturer @disc.Name
+                                    </div>
+
+                                    <div class="disc-card-category">
+                                        @disc.Category
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="disc-flight-numbers">
+
+                                <div class="disc-flight-number">
+                                    <strong>@disc.Speed</strong>
+                                    <span>Speed</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@disc.Glide</strong>
+                                    <span>Glide</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@disc.Turn</strong>
+                                    <span>Turn</span>
+                                </div>
+
+                                <div class="disc-flight-number">
+                                    <strong>@disc.Fade</strong>
+                                    <span>Fade</span>
+                                </div>
+
+                            </div>
+
+                        </a>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="disc-pagination-summary">
+                    Showing @FirstRecord-@LastRecord of @FilteredDiscCatalog.Count() discs
+                </div>
+
+                <div class="disc-catalog-list">
+
+                <div class="disc-list-header">
+
+                    <button type="button"
+                            class="disc-sort-header"
+                            @onclick='() => SortBy("Name")'>
+                        Disc @SortIndicator("Name")
+                    </button>
+
+                    <button type="button"
+                            class="disc-sort-header"
+                            @onclick='() => SortBy("Manufacturer")'>
+                        Manufacturer @SortIndicator("Manufacturer")
+                    </button>
+
+                    <button type="button"
+                            class="disc-sort-header"
+                            @onclick='() => SortBy("Category")'>
+                        Category @SortIndicator("Category")
+                    </button>
+
+                    <div>Flight Numbers</div>
+
+                </div>
+
+                @foreach (var disc in PagedDiscCatalog)
+                {
+                    <a href="@($"/discs/catalog/{disc.Id}")"
+                       class="disc-list-row">
+
+                        <div class="disc-list-name">
+                            @disc.Name
+                        </div>
+
+                        <div>
+                            @disc.Manufacturer
+                        </div>
+
+                        <div>
+                            @disc.Category
+                        </div>
+
+                        <div class="disc-list-flight">
+
+                            <div class="disc-list-flight-number">
+                                <strong>@disc.Speed</strong>
+                                <span>Speed</span>
+                            </div>
+
+                            <div class="disc-list-flight-number">
+                                <strong>@disc.Glide</strong>
+                                <span>Glide</span>
+                            </div>
+
+                            <div class="disc-list-flight-number">
+                                <strong>@disc.Turn</strong>
+                                <span>Turn</span>
+                            </div>
+
+                            <div class="disc-list-flight-number">
+                                <strong>@disc.Fade</strong>
+                                <span>Fade</span>
+                            </div>
+
+                        </div>
+
+                    </a>
+                }
+
+            </div>
+            }
+
+            @if (FilteredDiscCatalog.Any())
+            {
+                <div class="disc-pagination">
+
+                    <div class="disc-pagination-info">
+                        Showing @FirstRecord-@LastRecord of @FilteredDiscCatalog.Count() discs
+                    </div>
+
+                    <div class="disc-pagination-controls">
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == 1)"
+                                @onclick="PreviousPage">
+                            Previous
+                        </button>
+
+                        @foreach (var page in PageNumbers)
+                        {
+                            <button type="button"
+                                    class="pagination-button @(page == currentPage ? "active" : "")"
+                                    @onclick="() => GoToPage(page)">
+                                @(@page)
+                            </button>
+                        }
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == TotalPages)"
+                                @onclick="NextPage">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </ChildContent>
+
+    </AppCard>
+}
+
+@code
+{
+    private List<WebDiscCatalog> discCatalog = new();
+
+    private string searchText = string.Empty;
+
+    private string viewMode = "grid";
+
+    private bool isLoading = true;
+
+    private string? errorMessage;
+
+    private bool showSearch;
+
+    private int currentPage = 1;
+
+    private int pageSize = 25;
+
+    private readonly int[] pageSizeOptions = { 10, 25, 50, 100 };
+
+    private string sortColumn = "Name";
+
+    private bool sortAscending = true;
+
+    private IEnumerable<WebDiscCatalog> FilteredDiscCatalog =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? discCatalog
+            : discCatalog.Where(d =>
+                d.Manufacturer.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase)
+                || d.Name.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase)
+                || d.Category.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<WebDiscCatalog> SortedDiscCatalog
+    {
+        get
+        {
+            return sortColumn switch
+            {
+                "Manufacturer" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Manufacturer)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Manufacturer),
+
+                "Category" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Category)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Category),
+
+                "Speed" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Speed)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Speed),
+
+                "Glide" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Glide)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Glide),
+
+                "Turn" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Turn)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Turn),
+
+                "Fade" => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Fade)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Fade),
+
+                _ => sortAscending
+                    ? FilteredDiscCatalog.OrderBy(d => d.Name)
+                    : FilteredDiscCatalog.OrderByDescending(d => d.Name)
+            };
+        }
+    }
+
+    private IEnumerable<WebDiscCatalog> PagedDiscCatalog =>
+        SortedDiscCatalog
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private int TotalPages =>
+        Math.Max(
+            1,
+            (int)Math.Ceiling(
+                FilteredDiscCatalog.Count() / (double)pageSize));
+
+    private int FirstRecord =>
+        FilteredDiscCatalog.Any()
+            ? ((currentPage - 1) * pageSize) + 1
+            : 0;
+
+    private int LastRecord =>
+        Math.Min(
+            currentPage * pageSize,
+            FilteredDiscCatalog.Count());
+
+    private IEnumerable<int> PageNumbers =>
+        Enumerable.Range(1, TotalPages);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            discCatalog = await ApiService.GetDiscCatalogAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            discCatalog = new List<WebDiscCatalog>();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleSearch()
+    {
+        if (showSearch)
+        {
+            HideSearch();
+            return;
+        }
+
+        showSearch = true;
+    }
+
+    private void HideSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        showSearch = false;
+    }
+
+    private void SearchChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+    }
+
+    private void ChangePageSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var newPageSize))
+        {
+            pageSize = newPageSize;
+            currentPage = 1;
+        }
+    }
+
+    private void SetGridView()
+    {
+        viewMode = "grid";
+    }
+
+    private void SetListView()
+    {
+        viewMode = "list";
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column)
+        {
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            sortColumn = column;
+            sortAscending = true;
+        }
+
+        currentPage = 1;
+    }
+
+    private string SortIndicator(string column)
+    {
+        if (sortColumn != column)
+        {
+            return string.Empty;
+        }
+
+        return sortAscending ? "▲" : "▼";
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+        {
+            currentPage = page;
+        }
+    }
+}

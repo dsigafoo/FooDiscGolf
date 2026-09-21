@@ -1,0 +1,58 @@
+﻿<div class="app-modal-overlay">
+
+    <div class="app-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-label="@Title">
+
+        <div class="app-modal-header">
+
+            <h3>@Title</h3>
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    aria-label="Close"
+                    @onclick="OnClose">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="app-modal-body">
+
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <p class="app-modal-description">@Description</p>
+            }
+
+            @ChildContent
+
+        </div>
+
+        @if (Footer is not null)
+        {
+            <div class="app-modal-footer">
+                @Footer
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Description { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+}

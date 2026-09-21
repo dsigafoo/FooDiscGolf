@@ -1,0 +1,349 @@
+﻿@page "/courses"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+
+<PageTitle>Courses</PageTitle>
+
+<PageHeader Title="Courses"
+            Description="View and manage disc golf courses." />
+
+@if (courses is null || rounds is null)
+{
+    <div class="app-card">
+        <p>Loading courses...</p>
+    </div>
+}
+else
+{
+    <AppCard Title="Courses">
+
+        <Actions>
+            <button type="button"
+                    class="search-toggle-button"
+                    @onclick="ToggleSearch">
+                🔍 @(showSearch ? "Hide Search" : "Search")
+            </button>
+        </Actions>
+
+        <ChildContent>
+
+            <SearchPanel ShowSearch="@showSearch"
+                         Value="@searchText"
+                         Placeholder="Search by course name, location, or description..."
+                         InputId="course-search"
+                         PageSize="@pageSize"
+                         PageSizeOptions="@pageSizeOptions"
+                         OnInput="SearchChanged"
+                         OnPageSizeChanged="ChangePageSize"
+                         OnSearchClosed="HideSearch" />
+
+            @if (!filteredCourses.Any())
+            {
+                <div class="empty-state">
+
+                    <h2>No Courses Found</h2>
+
+                    @if (string.IsNullOrWhiteSpace(searchText))
+                    {
+                        <p>There are currently no courses in the system.</p>
+                    }
+                    else
+                    {
+                        <p>No courses match "@searchText".</p>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="disc-pagination-summary">
+                    Showing @FirstRecord-@LastRecord of @filteredCourses.Count courses
+                </div>
+
+                <div class="app-table-container">
+
+                    <table class="table app-table">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Location</th>
+                                <th>Holes</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var course in PagedCourses)
+                            {
+                                var courseRounds = rounds
+                                    .Where(r => r.CourseId == course.Id)
+                                    .OrderByDescending(r => r.PlayedDate)
+                                    .ToList();
+
+                                <tr class="course-row">
+
+                                    <td>
+                                        <strong>@course.Name</strong>
+                                    </td>
+
+                                    <td>
+                                        @course.Location
+                                    </td>
+
+                                    <td>
+                                        @course.NumberOfHoles
+                                    </td>
+
+                                    <td>
+                                        @course.Description
+                                    </td>
+
+                                </tr>
+
+                                @if (courseRounds.Count > 0)
+                                {
+                                    @foreach (var round in courseRounds)
+                                    {
+                                        <tr class="course-round-row">
+
+                                            <td colspan="4">
+
+                                                <div class="course-round">
+
+                                                    <div class="course-round-player">
+                                                        <strong>@round.PlayerName</strong>
+                                                    </div>
+
+                                                    <div class="course-round-date">
+                                                        @round.PlayedDate.ToShortDateString()
+                                                    </div>
+
+                                                    <div class="course-round-holes">
+                                                        @round.HolesPlayed holes
+                                                    </div>
+
+                                                    <div class="course-round-score">
+                                                        <strong>
+                                                            @FormatScore(round.ScoreRelativeToPar)
+                                                        </strong>
+                                                    </div>
+
+                                                    <div class="course-round-action">
+                                                        <a href="@AppRoutes.Round(round.Id)"
+                                                           class="btn btn-sm btn-secondary">
+                                                            View Scorecard
+                                                        </a>
+                                                    </div>
+
+                                                </div>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr class="course-round-row course-no-rounds">
+
+                                        <td colspan="4">
+
+                                            <div class="course-round-empty">
+                                                No rounds played
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="disc-pagination">
+
+                    <div class="disc-pagination-info">
+                        Showing @FirstRecord-@LastRecord of @filteredCourses.Count courses
+                    </div>
+
+                    <div class="disc-pagination-controls">
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == 1)"
+                                @onclick="PreviousPage">
+                            Previous
+                        </button>
+
+                        @foreach (var page in PageNumbers)
+                        {
+                            <button type="button"
+                                    class="pagination-button @(page == currentPage ? "active" : "")"
+                                    @onclick="() => GoToPage(page)">
+                                @(page)
+                            </button>
+                        }
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == TotalPages)"
+                                @onclick="NextPage">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </ChildContent>
+
+    </AppCard>
+}
+
+@code
+{
+    private List<Course>? courses;
+
+    private List<Round>? rounds;
+
+    private string searchText = string.Empty;
+
+    private bool showSearch;
+
+    private int currentPage = 1;
+
+    private int pageSize = 25;
+
+    private readonly int[] pageSizeOptions = { 10, 25, 50, 100 };
+
+    private List<Course> filteredCourses =>
+        courses?
+            .Where(course =>
+                string.IsNullOrWhiteSpace(searchText)
+                || course.Name.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase)
+                || course.Location.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase)
+                || course.Description.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase))
+            .ToList()
+        ?? new List<Course>();
+
+    private IEnumerable<Course> PagedCourses =>
+        filteredCourses
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private int TotalPages =>
+        Math.Max(
+            1,
+            (int)Math.Ceiling(
+                filteredCourses.Count / (double)pageSize));
+
+    private int FirstRecord =>
+        filteredCourses.Count == 0
+            ? 0
+            : ((currentPage - 1) * pageSize) + 1;
+
+    private int LastRecord =>
+        Math.Min(
+            currentPage * pageSize,
+            filteredCourses.Count);
+
+    private IEnumerable<int> PageNumbers =>
+        Enumerable.Range(1, TotalPages);
+
+    protected override async Task OnInitializedAsync()
+    {
+        courses = await ApiService.GetCoursesAsync();
+        rounds = await ApiService.GetRoundsAsync();
+    }
+
+    private void ToggleSearch()
+    {
+        if (showSearch)
+        {
+            HideSearch();
+            return;
+        }
+
+        showSearch = true;
+    }
+
+    private void HideSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        showSearch = false;
+    }
+
+    private void SearchChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+    }
+
+    private void ChangePageSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var newPageSize))
+        {
+            pageSize = newPageSize;
+            currentPage = 1;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    private static string FormatScore(int score)
+    {
+        if (score > 0)
+        {
+            return $"+{score}";
+        }
+
+        if (score < 0)
+        {
+            return score.ToString();
+        }
+
+        return "E";
+    }
+}

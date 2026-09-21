@@ -1,0 +1,2268 @@
+/* =========================================================
+   FooDiscGolf - Application Styles
+   ========================================================= */
+
+/* =========================================================
+   Design Tokens
+   ========================================================= */
+
+:root {
+    --color-text: #212529;
+    --color-text-secondary: #6c757d;
+    --color-text-muted: #868e96;
+    --color-primary: #1b6ec2;
+    --color-primary-dark: #155a9f;
+    --color-border: #dee2e6;
+    --color-border-light: #e9ecef;
+    --color-background: #f5f6f8;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f8f9fa;
+    --color-surface-hover: #f3f4f6;
+    --color-danger: #b02a37;
+    --color-danger-dark: #842029;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 5px 16px rgba(0, 0, 0, 0.08);
+    --transition-fast: 0.15s ease;
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+
+html,
+body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+a,
+.btn-link {
+    color: #006bb7;
+}
+
+a {
+    text-decoration: none;
+}
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--color-text);
+}
+
+.content {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.page {
+    min-height: 100vh;
+}
+
+.page-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* =========================================================
+   Shared Buttons
+   ========================================================= */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform 0.1s ease;
+}
+
+    .btn:hover {
+        text-decoration: none;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+    .btn-primary:hover {
+        color: #fff;
+        background-color: var(--color-primary-dark);
+        border-color: var(--color-primary-dark);
+    }
+
+.btn-secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: #ced4da;
+}
+
+    .btn-secondary:hover {
+        color: var(--color-text);
+        background-color: #f1f3f5;
+        border-color: #adb5bd;
+    }
+
+.btn-success {
+    color: #fff;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* =========================================================
+   Page Header
+   ========================================================= */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-header-content {
+    min-width: 0;
+}
+
+.page-header h1 {
+    margin: 0 0 0.35rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.page-header p {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   App Card
+   ========================================================= */
+
+.app-card {
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+    .app-card + .app-card {
+        margin-top: 1rem;
+    }
+
+.app-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+    .app-card-header h2,
+    .app-card-header h3 {
+        margin: 0;
+    }
+
+    .app-card-header p {
+        margin: 0.25rem 0 0;
+        color: var(--color-text-secondary);
+    }
+
+.app-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* =========================================================
+   Tables
+   ========================================================= */
+
+.app-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.app-table {
+    margin-bottom: 0;
+}
+
+    .app-table th {
+        white-space: nowrap;
+        font-weight: 700;
+        color: #495057;
+        background-color: var(--color-surface-muted);
+    }
+
+    .app-table td {
+        vertical-align: middle;
+    }
+
+    .app-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+/* =========================================================
+   Forms
+   ========================================================= */
+
+.form-section {
+    max-width: 700px;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.validation-message {
+    margin-top: 0.25rem;
+    color: #e50000;
+}
+
+.valid.modified:not([type="checkbox"]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+/* =========================================================
+   Search / Page Controls
+   ========================================================= */
+
+.search-panel {
+    padding-top: 0;
+}
+
+.search-toggle-button {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: #4b5563;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+    .search-toggle-button:hover {
+        background-color: var(--color-surface-hover);
+    }
+
+.page-size,
+.disc-page-size {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+    .page-size label,
+    .disc-page-size label {
+        color: var(--color-text-secondary);
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .page-size .form-control,
+    .disc-page-size .form-control {
+        width: auto;
+        min-width: 75px;
+    }
+
+/* =========================================================
+   Empty States
+   ========================================================= */
+
+.empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+    .empty-state h2,
+    .empty-state h3 {
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        color: var(--color-text-secondary);
+    }
+
+/* =========================================================
+   Dashboard
+   ========================================================= */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+}
+
+.dashboard-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+    .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        text-decoration: none;
+    }
+
+.dashboard-card-icon {
+    min-width: 55px;
+    font-size: 2.5rem;
+    text-align: center;
+}
+
+.dashboard-card h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.35rem;
+}
+
+.dashboard-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+/* =========================================================
+   Scorecard
+   ========================================================= */
+
+.scorecard {
+    padding: 1rem 0 2rem;
+}
+
+.scorecard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+    .scorecard-header h1 {
+        margin-bottom: 0.25rem;
+    }
+
+.scorecard-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.score-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.score-summary-card {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    text-align: center;
+}
+
+.score-summary-label {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.score-summary-value {
+    margin-top: 0.25rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.scorecard-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.scorecard-table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+    .scorecard-table th {
+        white-space: nowrap;
+        background-color: var(--color-surface-muted);
+    }
+
+.hole-number {
+    font-weight: 700;
+}
+
+.score-input {
+    width: 75px;
+    display: inline-block;
+}
+
+.scorecard-total {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    border-top: 2px solid var(--color-border);
+}
+
+/* =========================================================
+   Score Controls
+   ========================================================= */
+
+.score-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.score-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    font-size: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .score-button:hover:not(:disabled) {
+        background: var(--color-surface-muted);
+    }
+
+    .score-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.score-value {
+    min-width: 30px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.score-result {
+    line-height: 1.1;
+}
+
+.score-relative {
+    font-weight: 700;
+}
+
+.score-label {
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+/* =========================================================
+   Current Round
+   ========================================================= */
+
+.current-round {
+    padding: 1rem 0 2rem;
+}
+
+.current-round-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.current-round-label {
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary);
+}
+
+.current-round-header h1 {
+    margin: 0 0 0.75rem;
+    font-size: 2rem;
+}
+
+.current-round-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    color: var(--color-text-secondary);
+}
+
+    .current-round-details strong {
+        color: var(--color-text);
+    }
+
+.current-round-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.round-stat {
+    padding: 1.25rem;
+    text-align: center;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+}
+
+.round-stat-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+}
+
+.round-stat-value {
+    margin-top: 0.35rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   Current Rounds
+   ========================================================= */
+
+.current-rounds {
+    padding: 1rem 0 2rem;
+}
+
+.current-rounds-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.current-rounds-label {
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary);
+}
+
+.current-rounds-header h1 {
+    margin: 0 0 0.35rem;
+}
+
+.current-rounds-header p {
+    margin: 0;
+}
+
+/* =========================================================
+   Rounds Dashboard
+   ========================================================= */
+
+.rounds-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.rounds-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+    .rounds-page-header h1 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .rounds-page-header p {
+        margin: 0.35rem 0 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+/* =========================================================
+   Round Cards
+   ========================================================= */
+
+.rounds-card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 0.65rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.completed-rounds-card {
+    margin-top: 1.25rem;
+}
+
+.rounds-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border-light);
+    background: var(--color-surface-muted);
+}
+
+    .rounds-card-header h2 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .rounds-card-header p {
+        margin: 0.2rem 0 0;
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+
+.rounds-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    background: #e9ecef;
+    color: #495057;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   Round Empty State
+   ========================================================= */
+
+.rounds-empty {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 100px;
+    padding: 1rem 1.25rem;
+}
+
+.rounds-empty-icon,
+.player-discs-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    background: #f1f3f5;
+    font-size: 1.15rem;
+}
+
+.rounds-empty-content {
+    flex: 1;
+    min-width: 0;
+}
+
+    .rounds-empty-content h3 {
+        margin: 0;
+        color: #343a40;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .rounds-empty-content p {
+        margin: 0.2rem 0 0;
+        color: var(--color-text-secondary);
+        font-size: 0.85rem;
+    }
+
+.rounds-empty .btn {
+    flex-shrink: 0;
+}
+
+.rounds-empty-completed {
+    min-height: 95px;
+}
+
+/* =========================================================
+   Active Rounds
+   ========================================================= */
+
+.active-round-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.active-round {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.5fr) auto auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+    .active-round:last-child {
+        border-bottom: none;
+    }
+
+.active-round-main {
+    min-width: 0;
+}
+
+.active-round-course h3 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.active-round-player {
+    margin-top: 0.2rem;
+    color: var(--color-text-secondary);
+    font-size: 0.82rem;
+}
+
+.active-round-date {
+    margin-top: 0.45rem;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+    .active-round-date span {
+        margin-left: 0.5rem;
+        color: var(--color-text-muted);
+    }
+
+.active-round-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(55px, 1fr));
+    gap: 1.25rem;
+}
+
+.active-round-stat {
+    min-width: 55px;
+}
+
+.active-round-stat-label {
+    display: block;
+    margin-bottom: 0.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.active-round-stat strong {
+    color: #343a40;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.active-round-action {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* =========================================================
+   Completed Rounds
+   ========================================================= */
+
+.completed-rounds-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rounds-table {
+    width: 100%;
+    margin: 0;
+}
+
+    .rounds-table th {
+        padding: 0.7rem 1rem;
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
+        border-bottom: 1px solid var(--color-border);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    .rounds-table td {
+        padding: 0.75rem 1rem;
+        color: #495057;
+        border-bottom: 1px solid #f1f3f5;
+        font-size: 0.84rem;
+        vertical-align: middle;
+    }
+
+    .rounds-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .rounds-table tbody tr:hover {
+        background: var(--color-surface-muted);
+    }
+
+    .rounds-table td strong {
+        color: #343a40;
+    }
+
+.round-score {
+    color: #343a40;
+    font-weight: 700;
+}
+
+.round-table-action {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   Rounds Loading
+   ========================================================= */
+
+.rounds-loading-card {
+    border: 1px solid var(--color-border);
+    border-radius: 0.65rem;
+    background: var(--color-surface);
+}
+
+.rounds-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+/* =========================================================
+   Course Rounds
+   ========================================================= */
+
+.course-row {
+    border-bottom: none;
+}
+
+.course-round-row {
+    background: var(--color-surface-muted);
+}
+
+    .course-round-row > td {
+        padding: 0.55rem 0.75rem 0.65rem 2rem;
+        border-top: none;
+        border-bottom: 1px solid var(--color-border-light);
+    }
+
+.course-round {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) 110px 100px 70px auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 0.75rem;
+    border-left: 3px solid var(--color-border);
+    background: var(--color-surface-muted);
+}
+
+.course-round-player {
+    min-width: 0;
+    color: #343a40;
+}
+
+.course-round-date,
+.course-round-holes {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+}
+
+.course-round-score {
+    color: #343a40;
+    font-size: 0.9rem;
+}
+
+.course-round-action {
+    text-align: right;
+}
+
+    .course-round-action .btn {
+        white-space: nowrap;
+    }
+
+.course-round-empty {
+    padding: 0.4rem 0.75rem;
+    border-left: 3px solid var(--color-border-light);
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    font-style: italic;
+}
+
+/* =========================================================
+   Discs
+   ========================================================= */
+
+.discs-page {
+    width: 100%;
+}
+
+.disc-form-card {
+    margin-bottom: 1.5rem;
+}
+
+.disc-flight-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Disc Toolbar */
+
+.disc-collection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.disc-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+/* Disc View Toggle */
+
+.view-toggle {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-toggle-button {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: #4b5563;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+    .view-toggle-button:hover {
+        background: var(--color-surface-hover);
+    }
+
+    .view-toggle-button.active {
+        background: #374151;
+        border-color: #374151;
+        color: #fff;
+    }
+
+/* Disc Grid */
+
+.disc-grid,
+.disc-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.25rem;
+}
+
+/* Disc Card */
+
+.disc-card {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+    .disc-card:hover {
+        transform: translateY(-2px);
+        border-color: #c5ccd3;
+        box-shadow: var(--shadow-md);
+    }
+
+.disc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.disc-card-title {
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.disc-card-category {
+    margin-top: 0.25rem;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+/* Disc Actions */
+
+.disc-card-actions,
+.disc-list-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.disc-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 0.35rem;
+    background: var(--color-surface);
+    color: #495057;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.disc-edit-button {
+    color: #495057;
+}
+
+    .disc-edit-button:hover {
+        background-color: #e9ecef;
+        color: var(--color-text);
+    }
+
+.disc-delete-button {
+    color: var(--color-danger);
+}
+
+    .disc-delete-button:hover {
+        background-color: #f8d7da;
+        color: var(--color-danger-dark);
+    }
+
+/* Disc Flight Numbers */
+
+.disc-flight-numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-border-light);
+}
+
+.disc-flight-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+    .disc-flight-number strong {
+        color: var(--color-text);
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .disc-flight-number span {
+        margin-top: 0.4rem;
+        color: var(--color-text-secondary);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+/* Disc List */
+
+.disc-catalog-list,
+.disc-list {
+    width: 100%;
+}
+
+.disc-list-header,
+.disc-list-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1.2fr 1fr 2fr;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.disc-list-header {
+    background: var(--color-surface-hover);
+    border-bottom: 1px solid #d1d5db;
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.disc-list-row {
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+    .disc-list-row:hover {
+        background: #f9fafb;
+    }
+
+    .disc-list-row:last-child {
+        border-bottom: none;
+    }
+
+.disc-list-name {
+    min-width: 0;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.disc-list-flight {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.disc-list-flight-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 48px;
+}
+
+    .disc-list-flight-number strong {
+        color: var(--color-text);
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .disc-list-flight-number span {
+        margin-top: 0.15rem;
+        color: #6b7280;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+    }
+
+/* Disc Pagination */
+
+.disc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.disc-pagination-info,
+.disc-pagination-summary {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+}
+
+.disc-pagination-summary {
+    margin-top: 0.25rem;
+}
+
+.disc-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.pagination-button {
+    min-width: 38px;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: #4b5563;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+    .pagination-button:hover:not(:disabled) {
+        background: var(--color-surface-hover);
+    }
+
+    .pagination-button.active {
+        background: #374151;
+        border-color: #374151;
+        color: #fff;
+    }
+
+    .pagination-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* =========================================================
+   Player Details
+   ========================================================= */
+
+.player-details-page {
+    width: 100%;
+}
+
+.player-details-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.player-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #052767, #3a0647);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.player-details-title h1 {
+    margin-bottom: 0.25rem;
+}
+
+.player-details-title p {
+    margin-bottom: 0;
+}
+
+/* Top Player Details Cards */
+
+.player-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+    .player-details-grid > .app-card {
+        height: 100%;
+    }
+
+/* Player Information */
+
+.player-info-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.player-info-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+    .player-info-item:first-child {
+        padding-top: 0;
+    }
+
+    .player-info-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+.player-info-label {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.player-info-value {
+    color: var(--color-text);
+    font-weight: 500;
+    text-align: right;
+}
+
+.player-rating {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #052767;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Player Statistics */
+
+.player-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.player-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+}
+
+.player-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 1.2rem;
+}
+
+.player-stat-value {
+    color: var(--color-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.player-stat-label {
+    margin-top: 0.2rem;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.player-stat-note {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border-light);
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+}
+
+/* =========================================================
+   Player Disc Bag
+   ========================================================= */
+
+.player-discs-card {
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
+.player-disc-list {
+    width: 100%;
+}
+
+.player-disc-list-header,
+.player-disc-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) repeat(4, 100px) 50px;
+    align-items: center;
+    column-gap: 1rem;
+}
+
+.player-disc-list-header {
+    padding: 0.65rem 1.25rem;
+    background: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.player-disc-row {
+    min-height: 3.25rem;
+    padding: 0.65rem 1.25rem;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+    .player-disc-row:last-child {
+        border-bottom: none;
+    }
+
+    .player-disc-row:hover {
+        background: var(--color-surface-muted);
+    }
+
+.player-disc-name {
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 0.9rem;
+}
+
+    .player-disc-name strong {
+        font-weight: 650;
+    }
+
+.player-disc-flight {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--color-text-secondary);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+    .player-disc-flight strong {
+        color: var(--color-text);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+.player-disc-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: 10px;
+}
+
+.player-disc-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-border);
+}
+
+.player-discs-empty {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 90px;
+    padding: 1rem 1.25rem;
+}
+
+    .player-discs-empty h3 {
+        margin: 0;
+        color: #343a40;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .player-discs-empty p {
+        margin: 0.2rem 0 0;
+        color: var(--color-text-secondary);
+        font-size: 0.85rem;
+    }
+
+/* =========================================================
+   Player Recent Rounds
+   ========================================================= */
+
+.recent-rounds-card {
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
+.recent-rounds-table {
+    margin-bottom: 0;
+}
+
+    .recent-rounds-table th {
+        white-space: nowrap;
+    }
+
+    .recent-rounds-table td {
+        vertical-align: middle;
+    }
+
+        .recent-rounds-table td:last-child {
+            font-weight: 700;
+        }
+
+.recent-rounds-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border-light);
+}
+
+.recent-rounds-empty {
+    padding: 25px 20px;
+}
+
+    .recent-rounds-empty .display-4 {
+        margin-bottom: 8px !important;
+        font-size: 2.5rem;
+    }
+
+    .recent-rounds-empty h3 {
+        margin-bottom: 6px;
+    }
+
+    .recent-rounds-empty p {
+        margin-bottom: 0;
+    }
+
+/* =========================================================
+   Disc Picker / Disc Modal Support
+   ========================================================= */
+
+.disc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.disc-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow: hidden;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.disc-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+    .disc-modal-header h3 {
+        margin: 0 0 4px 0;
+    }
+
+    .disc-modal-header p {
+        margin: 0;
+        color: #6c757d;
+    }
+
+.disc-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #6c757d;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .disc-modal-close:hover {
+        background: #f1f1f1;
+        color: #212529;
+    }
+
+.disc-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.disc-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 15px 20px;
+    border-top: 1px solid #ddd;
+}
+
+.disc-picker {
+    position: relative;
+    width: 100%;
+}
+
+.disc-picker-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    background: white;
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+    .disc-picker-button:hover {
+        border-color: #86b7fe;
+    }
+
+.disc-picker-selected {
+    color: #212529;
+}
+
+.disc-picker-arrow {
+    margin-left: 10px;
+    color: #6c757d;
+    font-size: 0.8rem;
+}
+
+.disc-picker-menu {
+    width: 100%;
+    max-height: 400px;
+    margin-top: 4px;
+    overflow-y: auto;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    z-index: 1100;
+}
+
+.disc-picker-category {
+    border-bottom: 1px solid #e9ecef;
+}
+
+    .disc-picker-category:last-child {
+        border-bottom: none;
+    }
+
+.disc-picker-category-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    padding: 11px 14px;
+    border: none;
+    background: #f8f9fa;
+    color: #212529;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .disc-picker-category-button:hover {
+        background: #e9ecef;
+    }
+
+.disc-picker-category-icon {
+    width: 18px;
+    color: #495057;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.disc-picker-disc-list {
+    background: white;
+}
+
+.disc-picker-disc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    padding: 9px 14px 9px 42px;
+    border: none;
+    border-top: 1px solid #f1f1f1;
+    background: white;
+    color: #212529;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .disc-picker-disc:hover {
+        background: #f1f5ff;
+    }
+
+    .disc-picker-disc.selected {
+        background: #e7f1ff;
+        font-weight: 600;
+    }
+
+.disc-picker-disc-name {
+    flex: 1;
+}
+
+.disc-picker-disc-flight {
+    color: #6c757d;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.disc-form-preview {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+/* =========================================================
+   Error Page
+   ========================================================= */
+
+.error-page {
+    max-width: 700px;
+    margin: 3rem auto;
+    padding: 3rem 2rem;
+}
+
+.error-page-icon {
+    margin-bottom: 1rem;
+    font-size: 3.5rem;
+}
+
+.error-page h1 {
+    margin-bottom: 0.75rem;
+    font-size: 2rem;
+}
+
+.error-page p {
+    margin-bottom: 1.5rem;
+    color: var(--color-text-secondary);
+}
+
+.error-request-id {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-surface-muted);
+    color: #495057;
+}
+
+    .error-request-id code {
+        margin-left: 0.35rem;
+    }
+
+.error-page-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+/* =========================================================
+   Responsive - 900px
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .player-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .active-round {
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+    }
+
+    .active-round-stats {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .active-round-action {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+/* =========================================================
+   Responsive - 768px
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .page-container {
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-header-actions {
+        width: 100%;
+    }
+
+        .page-header-actions .btn {
+            flex: 1;
+        }
+
+    .app-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .app-card-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .scorecard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .scorecard-actions {
+        width: 100%;
+    }
+
+        .scorecard-actions .btn {
+            flex: 1;
+        }
+
+    .score-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .scorecard-total {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 1rem;
+    }
+
+    .current-round-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .current-round-details {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .current-round-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .current-rounds-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rounds-page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .rounds-page-header .btn {
+            align-self: flex-start;
+        }
+
+    .rounds-card-header {
+        padding: 0.9rem 1rem;
+    }
+
+    /* Active Rounds */
+
+    .active-round {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.9rem;
+        padding: 1rem;
+    }
+
+    .active-round-action {
+        justify-content: flex-start;
+    }
+
+        .active-round-action .btn {
+            width: 100%;
+        }
+
+    .active-round-stats {
+        width: 100%;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+
+    /* Round Empty State */
+
+    .rounds-empty {
+        flex-wrap: wrap;
+        padding: 1rem;
+    }
+
+    .rounds-empty-content {
+        min-width: calc(100% - 3.5rem);
+    }
+
+    .rounds-empty .btn {
+        width: 100%;
+        margin-left: 3.5rem;
+    }
+
+    /* Completed Rounds */
+
+    .completed-rounds-table-container {
+        overflow-x: auto;
+    }
+
+    .rounds-table {
+        min-width: 750px;
+    }
+
+    /* Course Rounds */
+
+    .course-round {
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 1rem;
+    }
+
+    .course-round-player {
+        grid-column: 1;
+    }
+
+    .course-round-date {
+        grid-column: 2;
+        text-align: right;
+    }
+
+    .course-round-holes {
+        grid-column: 1;
+    }
+
+    .course-round-score {
+        grid-column: 2;
+        text-align: right;
+    }
+
+    .course-round-action {
+        grid-column: 1 / -1;
+        margin-top: 0.25rem;
+        text-align: left;
+    }
+
+    /* Discs */
+
+    .disc-flight-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .disc-collection-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .disc-header-actions {
+        width: 100%;
+    }
+
+    .view-toggle {
+        flex: 1;
+    }
+
+    .view-toggle-button {
+        flex: 1;
+    }
+
+    .disc-list {
+        overflow-x: auto;
+    }
+
+    .disc-list-header,
+    .disc-list-row {
+        min-width: 650px;
+    }
+
+    .disc-pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .disc-pagination-info {
+        text-align: center;
+    }
+
+    .disc-pagination-controls {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .disc-page-size,
+    .page-size {
+        justify-content: center;
+    }
+
+    /* Player Disc Bag */
+
+    .player-disc-list {
+        overflow-x: auto;
+    }
+
+    .player-disc-list-header,
+    .player-disc-row {
+        min-width: 700px;
+    }
+}
+
+/* =========================================================
+   Responsive - 640px
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    .player-details-title {
+        align-items: flex-start;
+    }
+
+    .player-avatar {
+        width: 3.25rem;
+        height: 3.25rem;
+        font-size: 1.1rem;
+    }
+
+    .player-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-info-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .player-info-value {
+        text-align: left;
+    }
+
+    .recent-rounds-table {
+        min-width: 600px;
+    }
+
+    .recent-rounds-card {
+        overflow: hidden;
+    }
+
+    .recent-rounds-footer {
+        justify-content: stretch;
+    }
+
+        .recent-rounds-footer .btn {
+            width: 100%;
+        }
+
+    .disc-grid,
+    .disc-catalog-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .disc-card {
+        padding: 1.25rem;
+    }
+
+    .disc-header-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .view-toggle {
+        width: 100%;
+    }
+
+    .search-toggle-button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   Responsive - 480px
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    .score-summary,
+    .current-round-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .scorecard-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .scorecard-actions .btn {
+            width: 100%;
+        }
+
+    .scorecard-total {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .disc-flight-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+
+/* =========================================================
+   APP MODAL
+   Shared popup used by AppModal.razor. Same look as the
+   Discs "Add Disc" popup.
+   ========================================================= */
+
+.app-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.app-modal {
+    background: white;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.app-modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .app-modal-header h3 {
+        margin: 0;
+    }
+
+.app-modal-body {
+    padding: 20px;
+}
+
+.app-modal-description {
+    color: #6c757d;
+    margin-bottom: 1rem;
+}
+
+.app-modal-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}

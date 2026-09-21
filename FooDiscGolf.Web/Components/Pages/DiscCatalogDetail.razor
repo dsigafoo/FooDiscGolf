@@ -1,0 +1,270 @@
+﻿@page "/discs/catalog/{DiscId:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>
+    @(disc is null ? "Disc Details" : disc.Name)
+</PageTitle>
+
+<PageHeader Title="Disc Details"
+            Description="View disc information and flight characteristics." />
+
+@if (isLoading)
+{
+    <div class="app-card">
+        <p>Loading disc...</p>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="app-card">
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+
+        <button type="button"
+                class="btn btn-secondary"
+                @onclick="GoBack">
+            Back to Disc Catalog
+        </button>
+    </div>
+}
+else if (disc is not null)
+{
+    <div class="disc-detail">
+
+        <div class="disc-detail-image">
+
+            @if (!string.IsNullOrWhiteSpace(disc.Pic))
+            {
+                <img src="@disc.Pic"
+                     alt="@disc.Manufacturer @disc.Name" />
+            }
+            else
+            {
+                <div class="disc-detail-no-image">
+                    🥏
+                </div>
+            }
+
+        </div>
+
+        <div class="disc-detail-info">
+
+            <div class="disc-detail-heading">
+
+                <div class="disc-detail-manufacturer">
+                    @disc.Manufacturer
+                </div>
+
+                <h1>
+                    @disc.Name
+                </h1>
+
+                <div class="disc-detail-category">
+                    @disc.Category
+                </div>
+
+            </div>
+
+            <div class="disc-flight-numbers">
+
+                <div class="flight-number">
+                    <span class="flight-label">Speed</span>
+                    <strong>@disc.Speed</strong>
+                </div>
+
+                <div class="flight-number">
+                    <span class="flight-label">Glide</span>
+                    <strong>@disc.Glide</strong>
+                </div>
+
+                <div class="flight-number">
+                    <span class="flight-label">Turn</span>
+                    <strong>@disc.Turn</strong>
+                </div>
+
+                <div class="flight-number">
+                    <span class="flight-label">Fade</span>
+                    <strong>@disc.Fade</strong>
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(disc.Link))
+            {
+                <div class="disc-detail-link">
+
+                    <a href="@disc.Link"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-secondary">
+                        View Disc Details
+                    </a>
+
+                </div>
+            }
+
+            <div class="disc-detail-actions">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="GoBack">
+                    ← Back to Disc Catalog
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+<style>
+    .disc-detail {
+        display: grid;
+        grid-template-columns: minmax(280px, 420px) 1fr;
+        gap: 40px;
+        align-items: start;
+    }
+
+    .disc-detail-image {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 350px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .disc-detail-image img {
+        display: block;
+        max-width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+    }
+
+    .disc-detail-no-image {
+        font-size: 6rem;
+        opacity: 0.35;
+    }
+
+    .disc-detail-info {
+        padding-top: 10px;
+    }
+
+    .disc-detail-manufacturer {
+        font-size: 0.95rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .disc-detail-heading h1 {
+        margin: 4px 0 8px;
+        font-size: 2.2rem;
+    }
+
+    .disc-detail-category {
+        color: #6c757d;
+        font-size: 1.05rem;
+    }
+
+    .disc-flight-numbers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .flight-number {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 90px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+    }
+
+    .flight-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .flight-number strong {
+        margin-top: 4px;
+        font-size: 1.8rem;
+    }
+
+    .disc-detail-link {
+        margin-top: 25px;
+    }
+
+    .disc-detail-actions {
+        margin-top: 30px;
+    }
+
+    @@media (max-width: 768px) {
+
+        .disc-detail {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .disc-flight-numbers {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int DiscId { get; set; }
+
+    private FooDiscGolf.Web.Models.DiscCatalogDetailModel? disc;
+
+    private bool isLoading = true;
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            disc = await ApiService.GetDiscCatalogDetailAsync(DiscId);
+
+            if (disc is null)
+            {
+                errorMessage = "The requested disc could not be found.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Unable to load disc details: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo(AppRoutes.Discs);
+    }
+}

@@ -1,0 +1,269 @@
+﻿@page "/players"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+
+<PageTitle>Players</PageTitle>
+
+<PageHeader Title="Players"
+            Description="Manage your disc golf players." />
+
+@if (players is null)
+{
+    <div class="app-card">
+        <p>Loading players...</p>
+    </div>
+}
+else
+{
+    <AppCard Title="Players">
+
+        <Actions>
+            <button type="button"
+                    class="search-toggle-button"
+                    @onclick="ToggleSearch">
+                🔍 @(showSearch ? "Hide Search" : "Search")
+            </button>
+        </Actions>
+
+        <ChildContent>
+
+            <SearchPanel ShowSearch="@showSearch"
+                         Value="@searchText"
+                         Placeholder="Search by name or email..."
+                         InputId="player-search"
+                         PageSize="@pageSize"
+                         PageSizeOptions="@pageSizeOptions"
+                         OnInput="SearchChanged"
+                         OnPageSizeChanged="ChangePageSize"
+                         OnSearchClosed="HideSearch" />
+
+            @if (!filteredPlayers.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="display-4 mb-3">
+                        👤
+                    </div>
+
+                    <h3>No Players Found</h3>
+
+                    <p>Try changing your search.</p>
+
+                </div>
+            }
+            else
+            {
+                <div class="disc-pagination-summary">
+                    Showing @FirstRecord-@LastRecord of @filteredPlayers.Count players
+                </div>
+
+                <div class="app-table-container">
+
+                    <table class="table app-table">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Rating</th>
+                                <th>Rounds</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var player in PagedPlayers)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <a href="@AppRoutes.Player(player.Id)">
+                                            @player.FirstName @player.LastName
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        @player.Email
+                                    </td>
+
+                                    <td>
+                                        @player.Rating
+                                    </td>
+
+                                    <td>
+                                        <a href="@AppRoutes.RoundsForPlayer(player.Id)">
+                                            View Rounds
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="disc-pagination">
+
+                    <div class="disc-pagination-info">
+                        Showing @FirstRecord-@LastRecord of @filteredPlayers.Count players
+                    </div>
+
+                    <div class="disc-pagination-controls">
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == 1)"
+                                @onclick="PreviousPage">
+                            Previous
+                        </button>
+
+                        @foreach (var page in PageNumbers)
+                        {
+                            <button type="button"
+                                    class="pagination-button @(page == currentPage ? "active" : "")"
+                                    @onclick="() => GoToPage(page)">
+                                @(page)
+                            </button>
+                        }
+
+                        <button type="button"
+                                class="pagination-button"
+                                disabled="@(currentPage == TotalPages)"
+                                @onclick="NextPage">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </ChildContent>
+
+    </AppCard>
+}
+
+@code
+{
+    private List<Player>? players;
+
+    private string searchText = string.Empty;
+
+    private bool showSearch;
+
+    private int currentPage = 1;
+
+    private int pageSize = 25;
+
+    private readonly int[] pageSizeOptions = { 10, 25, 50, 100 };
+
+    private List<Player> filteredPlayers =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? players ?? new List<Player>()
+            : (players ?? new List<Player>())
+                .Where(p =>
+                    $"{p.FirstName} {p.LastName}"
+                        .Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase)
+                    ||
+                    p.Email.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+    private IEnumerable<Player> PagedPlayers =>
+        filteredPlayers
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private int TotalPages =>
+        Math.Max(
+            1,
+            (int)Math.Ceiling(
+                filteredPlayers.Count / (double)pageSize));
+
+    private int FirstRecord =>
+        filteredPlayers.Count == 0
+            ? 0
+            : ((currentPage - 1) * pageSize) + 1;
+
+    private int LastRecord =>
+        Math.Min(
+            currentPage * pageSize,
+            filteredPlayers.Count);
+
+    private IEnumerable<int> PageNumbers =>
+        Enumerable.Range(1, TotalPages);
+
+    private void ToggleSearch()
+    {
+        if (showSearch)
+        {
+            HideSearch();
+            return;
+        }
+
+        showSearch = true;
+    }
+
+    private void HideSearch()
+    {
+        searchText = string.Empty;
+        currentPage = 1;
+        showSearch = false;
+    }
+
+    private void SearchChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+    }
+
+    private void ChangePageSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var newPageSize))
+        {
+            pageSize = newPageSize;
+            currentPage = 1;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        players = await ApiService.GetPlayersAsync();
+    }
+}

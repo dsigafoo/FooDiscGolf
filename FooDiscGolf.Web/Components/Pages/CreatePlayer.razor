@@ -1,0 +1,160 @@
+﻿@page "/players/create"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Create Player</PageTitle>
+
+<div class="page-container">
+
+    <PageHeader Title="Create Your Player"
+                Description="Set up your FooDiscGolf player profile." />
+
+    <div class="app-card login-card">
+
+        <EditForm Model="@playerModel"
+                  OnValidSubmit="@CreatePlayerAsync"
+                  FormName="createPlayerForm">
+
+            <DataAnnotationsValidator />
+
+            <ValidationSummary />
+
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+
+                <input id="firstName"
+                       @bind="playerModel.FirstName"
+                       @bind:event="oninput"
+                       class="form-control"
+                       autocomplete="given-name" />
+
+                <ValidationMessage For="@(() => playerModel.FirstName)" />
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+
+                <input id="lastName"
+                       @bind="playerModel.LastName"
+                       @bind:event="oninput"
+                       class="form-control"
+                       autocomplete="family-name" />
+
+                <ValidationMessage For="@(() => playerModel.LastName)" />
+            </div>
+
+            <div class="form-group">
+                <label for="rating">Rating</label>
+
+                <input id="rating"
+                       @bind="playerModel.Rating"
+                       @bind:event="oninput"
+                       class="form-control"
+                       type="number"
+                       min="600"
+                       max="1050" />
+
+                <ValidationMessage For="@(() => playerModel.Rating)" />
+
+                <small class="form-text">
+                    Enter a rating between 600 and 1050.
+                </small>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    disabled="@isSaving">
+                @(isSaving ? "Creating..." : "Create Player")
+            </button>
+
+        </EditForm>
+
+    </div>
+
+</div>
+
+@code
+{
+    private PlayerModel playerModel = new();
+
+    private bool isSaving;
+
+    private string? errorMessage;
+
+    private async Task CreatePlayerAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            var player = await ApiService.CreateMyPlayerAsync(
+                playerModel.FirstName,
+                playerModel.LastName,
+                playerModel.Rating);
+
+            if (player is null)
+            {
+                errorMessage =
+                    "The Player could not be created.";
+
+                return;
+            }
+
+            Navigation.NavigateTo(AppRoutes.Home);
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage =
+                $"Unable to create your Player: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private class PlayerModel
+    {
+        [Required(ErrorMessage = "First name is required.")]
+        [StringLength(
+            50,
+            ErrorMessage = "First name cannot exceed 50 characters.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        [StringLength(
+            50,
+            ErrorMessage = "Last name cannot exceed 50 characters.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Range(
+            600,
+            1050,
+            ErrorMessage = "Rating must be between 600 and 1050.")]
+        public int Rating { get; set; } = 850;
+    }
+}

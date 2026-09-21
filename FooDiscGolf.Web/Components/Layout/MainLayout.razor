@@ -1,0 +1,42 @@
+﻿@inherits LayoutComponentBase
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using FooDiscGolf.Web.Components
+
+<SessionTimeout />
+
+<div class="page">
+
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+
+        <AuthorizeView>
+            <Authorized Context="authContext">
+
+                <div class="app-top-header">
+
+                    <div class="app-top-header-content">
+                        Hello, @authContext.User.Identity?.Name
+                    </div>
+
+                </div>
+
+            </Authorized>
+        </AuthorizeView>
+
+        <article class="content">
+            @Body
+        </article>
+
+    </main>
+
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>

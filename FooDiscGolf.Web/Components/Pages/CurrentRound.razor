@@ -1,0 +1,197 @@
+﻿@page "/rounds/current"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using FooDiscGolf.Web.Models
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+
+<PageTitle>Current Rounds</PageTitle>
+
+<PageHeader Title="Current Rounds"
+            Description="Active rounds currently in progress." />
+
+<div class="mb-3">
+    <button type="button"
+            class="btn btn-primary"
+            @onclick="OpenNewRound">
+        Start New Round
+    </button>
+</div>
+
+@if (rounds is null)
+{
+    <div class="app-card">
+        <p>Loading current rounds...</p>
+    </div>
+}
+else if (rounds.Count == 0)
+{
+    <div class="empty-state">
+
+        <div class="display-4 mb-3">
+            🥏
+        </div>
+
+        <h2>No Active Rounds</h2>
+
+        <p>There are currently no rounds in progress.</p>
+
+        <button type="button"
+                class="btn btn-primary"
+                @onclick="OpenNewRound">
+            Start New Round
+        </button>
+
+    </div>
+}
+else
+{
+    <div class="round-list">
+
+        @foreach (var round in rounds)
+        {
+            <div class="current-round-card">
+
+                <div class="current-round-card-header">
+
+                    <div>
+
+                        <div class="round-course">
+                            @round.CourseName
+                        </div>
+
+                        <div class="round-player">
+                            @round.PlayerName
+                        </div>
+
+                    </div>
+
+                    <div class="round-date">
+                        @round.PlayedDate.ToShortDateString()
+                    </div>
+
+                </div>
+
+                <div class="current-round-summary">
+
+                    <div class="round-stat">
+                        <div class="round-stat-label">
+                            Holes
+                        </div>
+
+                        <div class="round-stat-value">
+                            @round.HolesPlayed / @round.NumberOfHoles
+                        </div>
+                    </div>
+
+                    <div class="round-stat">
+                        <div class="round-stat-label">
+                            Throws
+                        </div>
+
+                        <div class="round-stat-value">
+                            @round.TotalThrows
+                        </div>
+                    </div>
+
+                    <div class="round-stat">
+                        <div class="round-stat-label">
+                            Par
+                        </div>
+
+                        <div class="round-stat-value">
+                            @round.TotalPar
+                        </div>
+                    </div>
+
+                    <div class="round-stat">
+                        <div class="round-stat-label">
+                            Score
+                        </div>
+
+                        <div class="round-stat-value">
+                            @FormatScore(round.ScoreRelativeToPar)
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="current-round-card-footer">
+
+                    <div class="round-started">
+
+                        @if (round.StartedAt.HasValue)
+                        {
+                            <span>
+                                Started @round.StartedAt.Value.ToString("g")
+                            </span>
+                        }
+
+                    </div>
+
+                    <a href="@AppRoutes.Round(round.Id)"
+                       class="btn btn-primary">
+                        Open Scorecard (@round.Id)
+                    </a>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}
+
+@if (showNewRound)
+{
+    <NewRoundModal OnClose="CloseNewRound"
+                   OnCreated="RoundCreatedAsync" />
+}
+
+@code
+{
+    private List<Round>? rounds;
+
+    private bool showNewRound;
+
+    protected override async Task OnInitializedAsync()
+    {
+        rounds = await ApiService.GetCurrentRoundsAsync();
+    }
+
+    private void OpenNewRound()
+    {
+        showNewRound = true;
+    }
+
+    private void CloseNewRound()
+    {
+        showNewRound = false;
+    }
+
+    private async Task RoundCreatedAsync(Round round)
+    {
+        showNewRound = false;
+
+        // Already on the current rounds page: refresh the list in place.
+        rounds = await ApiService.GetCurrentRoundsAsync();
+    }
+
+    private static string FormatScore(int score)
+    {
+        if (score > 0)
+        {
+            return $"+{score}";
+        }
+
+        if (score < 0)
+        {
+            return score.ToString();
+        }
+
+        return "E";
+    }
+}

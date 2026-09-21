@@ -1,0 +1,83 @@
+﻿@page "/confirm-email"
+@rendermode InteractiveServer
+
+@using FooDiscGolf.Web.Services
+
+@inject FooDiscGolfApiService ApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Confirm Email</PageTitle>
+
+<div class="page-container">
+
+    <PageHeader Title="Email Confirmation" />
+
+    <div class="app-card">
+
+        @if (isConfirming)
+        {
+            <p>Confirming your email address...</p>
+        }
+        else if (confirmed)
+        {
+            <div class="alert alert-success">
+                <strong>Email confirmed successfully!</strong>
+
+                <p>
+                    Your FooDiscGolf account is now active.
+                </p>
+            </div>
+
+            <a href="@AppRoutes.Login"
+               class="btn btn-primary">
+                Go to Login
+            </a>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                <strong>Email confirmation failed.</strong>
+
+                <p>
+                    The confirmation link is invalid or has expired.
+                </p>
+            </div>
+
+            <a href="@AppRoutes.Login"
+               class="btn btn-primary">
+                Go to Login
+            </a>
+        }
+
+    </div>
+
+</div>
+
+@code
+{
+    [SupplyParameterFromQuery(Name = "userId")]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "code")]
+    private string? Code { get; set; }
+
+    private bool isConfirming = true;
+    private bool confirmed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrWhiteSpace(UserId) ||
+            string.IsNullOrWhiteSpace(Code))
+        {
+            isConfirming = false;
+            confirmed = false;
+            return;
+        }
+
+        confirmed = await ApiService.ConfirmEmailAsync(
+            UserId,
+            Code);
+
+        isConfirming = false;
+    }
+}

@@ -1,0 +1,29 @@
+﻿@page "/"
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>FooDiscGolf Dashboard</PageTitle>
+
+<PageHeader Title="FooDiscGolf"
+            Description="Disc Golf Management Dashboard" />
+
+<div class="dashboard-cards">
+
+    @foreach (var item in AppMenu.Main.Where(i => i.ShowOnDashboard))
+    {
+        <a class="dashboard-card" href="@item.Href">
+
+            <div class="dashboard-card-icon">
+                @item.Icon
+            </div>
+
+            <div>
+                <h2>@item.Title</h2>
+                <p>@item.Description</p>
+            </div>
+
+        </a>
+    }
+
+</div>

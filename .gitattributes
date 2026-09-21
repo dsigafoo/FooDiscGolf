@@ -1,0 +1,17 @@
+# Normalize line endings in the repo; check out with the platform default.
+* text=auto
+
+# Source files are authored on Windows (CRLF); keep them that way on checkout.
+*.cs      text eol=crlf
+*.razor   text eol=crlf
+*.csproj  text eol=crlf
+*.slnx    text eol=crlf
+*.json    text eol=crlf
+*.css     text eol=crlf
+*.js      text eol=crlf
+
+# Vendored third-party files: leave byte-for-byte as shipped
+FooDiscGolf.Web/wwwroot/bootstrap/** -text
+
+# Never touch binaries
+*.png binary

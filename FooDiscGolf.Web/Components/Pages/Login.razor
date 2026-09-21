@@ -1,0 +1,70 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components
+
+@inject NavigationManager Navigation
+
+<PageTitle>Login</PageTitle>
+
+<div class="page-container">
+
+    <PageHeader Title="Login"
+                Description="Sign in to your FooDiscGolf account." />
+
+    <div class="app-card login-card">
+
+        <form method="post" action="/account/login" @formname="loginForm">
+
+            <AntiforgeryToken />
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <input id="email"
+                       name="Email"
+                       type="email"
+                       class="form-control"
+                       required
+                       autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input id="password"
+                       name="Password"
+                       type="password"
+                       class="form-control"
+                       required
+                       autocomplete="current-password" />
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Error))
+            {
+                <div class="alert alert-danger">
+                    @Error
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary">
+                Login
+            </button>
+
+            <a href="@AppRoutes.Register"
+               class="btn btn-primary">
+                Register
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@code
+{
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+}
