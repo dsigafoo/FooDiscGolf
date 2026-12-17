@@ -39,3 +39,6 @@ secrets.json
 ## OS files
 .DS_Store
 Thumbs.db
+
+# User-specific files
+*.user
